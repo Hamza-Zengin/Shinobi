@@ -1,0 +1,76 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_ACTOR: ${{ github.actor }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle.properties') }}
+          restore-keys: ${{ runner.os }}-gradle
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: 25
+
+      - name: Asset & Lang Validation
+        run: ./gradlew checkAllAssets
+
+      - name: Run Tests
+        run: ./gradlew test
+
+      - name: Upload JaCoCo Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-test-report
+          path: build/reports/jacoco/test/
+
+      - name: Run GameTests
+        run: ./gradlew runGameTestServer
+
+      - name: Assemble Mod Jars
+        run: ./gradlew assemble
+
+      - name: Read mod version
+        id: mod-version
+        run: |
+          MOD_VERSION=$(grep -E '^version=' gradle.properties | cut -d'=' -f2 | tr -d '[:space:]')
+          echo "version=$MOD_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Playable Mod Jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-${{ steps.mod-version.outputs.version }}
+          path: |
+            build/libs/shinobi-*.jar
+            !build/libs/*-sources.jar
+
+      - name: Upload Source Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: shinobi-${{ steps.mod-version.outputs.version }}-sources
+          path: |
+            build/libs/*-sources.jar

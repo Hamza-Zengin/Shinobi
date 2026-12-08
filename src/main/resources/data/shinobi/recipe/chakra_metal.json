@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:lapis_lazuli",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "shinobi:chakra_metal",
+    "count": 2
+  }
+}

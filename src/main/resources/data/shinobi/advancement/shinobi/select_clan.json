@@ -1,0 +1,26 @@
+{
+  "parent": "shinobi:shinobi/root",
+  "display": {
+    "icon": {
+      "id": "shinobi:headband_blue"
+    },
+    "title": {
+      "translate": "advancements.shinobi.select_clan.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.select_clan.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "selected_clan": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "select_clan"
+      }
+    }
+  }
+}

@@ -1,0 +1,223 @@
+package com.hamzazengin.shinobi.client.gui;
+
+import com.hamzazengin.shinobi.capabilities.INinjaData;
+import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
+import com.hamzazengin.shinobi.config.NarutoConfig;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * Renders the smoothed Chakra (left) and Stamina (right) resource bars flanking the hotbar,
+ * with cached outlined numeric labels and configurable auto-hide fading.
+ */
+public class ChakraAndStaminaGUI {
+
+    public static final BarDesigns.BarInfo[] barTypes = BarDesigns.BarInfo.values();
+
+    private static final int TEX_WIDTH = 100;
+    private static final int TEX_HEIGHT = 44;
+    private static final int BAR_HEIGHT = 22;
+    private static final int HOTBAR_HALF_WIDTH = 91;
+    private static final int BAR_MARGIN = 6;
+    private static final float MIN_AUTO_HIDE_ALPHA = 0.15F;
+    private static final float SMOOTHING_RATE = 10.0F;
+    private static final float MAX_DT_SECONDS = 0.10F;
+
+    private final Minecraft mc;
+
+    private boolean shouldRender;
+    private boolean initialized;
+
+    private float targetChakra;
+    private float targetMaxChakra = 100.0F;
+    private float displayChakra;
+
+    private float targetStamina;
+    private float targetMaxStamina = 100.0F;
+    private float displayStamina;
+
+    private float lastPlayerHealth = -1.0F;
+    private float hudAlpha = 1.0F;
+    private int fadeDelayRemaining;
+    private long lastRenderNanos;
+
+    private int cachedChakraInt = Integer.MIN_VALUE;
+    private int cachedMaxChakraInt = Integer.MIN_VALUE;
+    private String cachedChakraLabel = "0/0";
+
+    private int cachedStaminaInt = Integer.MIN_VALUE;
+    private int cachedMaxStaminaInt = Integer.MIN_VALUE;
+    private String cachedStaminaLabel = "0/0";
+
+    public ChakraAndStaminaGUI(Minecraft mc) {
+        this.mc = mc;
+    }
+
+    public void tick() {
+        Entity cameraEntity = this.mc.getCameraEntity();
+        if (!(cameraEntity instanceof Player player)) {
+            this.shouldRender = false;
+            this.initialized = false;
+            return;
+        }
+
+        INinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
+        if (ninjaData == null) {
+            this.shouldRender = false;
+            return;
+        }
+
+        this.shouldRender = true;
+        float prevChakra = this.targetChakra;
+        float prevStamina = this.targetStamina;
+
+        this.targetChakra = Math.max(0.0F, ninjaData.getChakra());
+        this.targetMaxChakra = Math.max(0.0F, ninjaData.getMaxChakra());
+        this.targetStamina = Math.max(0.0F, ninjaData.getStamina());
+        this.targetMaxStamina = Math.max(0.0F, ninjaData.getMaxStamina());
+
+        boolean bigChakraJump = Math.abs(this.targetChakra - this.displayChakra) > Math.max(50.0F, this.targetMaxChakra * 0.5F);
+        boolean bigStaminaJump = Math.abs(this.targetStamina - this.displayStamina) > Math.max(50.0F, this.targetMaxStamina * 0.5F);
+
+        if (!this.initialized || bigChakraJump) {
+            this.displayChakra = this.targetChakra;
+        }
+        if (!this.initialized || bigStaminaJump) {
+            this.displayStamina = this.targetStamina;
+        }
+        this.initialized = true;
+
+        float currentHealth = player.getHealth();
+        boolean damaged = this.lastPlayerHealth >= 0.0F && currentHealth < this.lastPlayerHealth - 0.01F;
+        this.lastPlayerHealth = currentHealth;
+
+        boolean resourcesChanged = Math.abs(this.targetChakra - prevChakra) > 0.05F
+                || Math.abs(this.targetStamina - prevStamina) > 0.05F;
+        boolean resourcesNotFull = (this.targetMaxChakra > 0.0F && this.targetChakra < this.targetMaxChakra - 0.5F)
+                || (this.targetMaxStamina > 0.0F && this.targetStamina < this.targetMaxStamina - 0.5F);
+
+        if (!NarutoConfig.autoHideHud) {
+            this.hudAlpha = 1.0F;
+            this.fadeDelayRemaining = Math.max(0, NarutoConfig.hudFadeDelayTicks);
+        } else if (resourcesChanged || damaged || resourcesNotFull || JutsuWheelOverlay.isOpen()) {
+            this.hudAlpha = 1.0F;
+            this.fadeDelayRemaining = Math.max(0, NarutoConfig.hudFadeDelayTicks);
+        } else if (this.fadeDelayRemaining > 0) {
+            this.fadeDelayRemaining--;
+        } else {
+            this.hudAlpha = Mth.lerp(0.08F, this.hudAlpha, MIN_AUTO_HIDE_ALPHA);
+            if (Math.abs(this.hudAlpha - MIN_AUTO_HIDE_ALPHA) < 0.005F) {
+                this.hudAlpha = MIN_AUTO_HIDE_ALPHA;
+            }
+        }
+    }
+
+    public void render(GuiGraphicsExtractor guiGraphics) {
+        if (guiGraphics == null || !this.shouldRender || this.mc.gui.hud.isHidden() || barTypes.length == 0) {
+            return;
+        }
+
+        long now = System.nanoTime();
+        float dt = this.lastRenderNanos == 0L
+                ? 0.016F
+                : Math.min(MAX_DT_SECONDS, Math.max(0.0F, (now - this.lastRenderNanos) / 1.0E9F));
+        this.lastRenderNanos = now;
+
+        float alphaSmooth = 1.0F - (float) Math.exp(-SMOOTHING_RATE * dt);
+        this.displayChakra = Mth.lerp(alphaSmooth, this.displayChakra, this.targetChakra);
+        this.displayStamina = Mth.lerp(alphaSmooth, this.displayStamina, this.targetStamina);
+
+        int designIndex = NarutoConfig.getChakraBarDesign();
+        BarDesigns.BarInfo barInfo = barTypes[designIndex];
+
+        int screenWidth = guiGraphics.guiWidth();
+        int screenHeight = guiGraphics.guiHeight();
+        int centerX = screenWidth / 2;
+
+        int barY = screenHeight - BAR_HEIGHT - 2;
+        int chakraBarX = Math.max(4, centerX - HOTBAR_HALF_WIDTH - BAR_MARGIN - TEX_WIDTH);
+        int staminaBarX = Math.min(screenWidth - TEX_WIDTH - 4, centerX + HOTBAR_HALF_WIDTH + BAR_MARGIN);
+
+        float chakraRatio = this.targetMaxChakra > 0.0F
+                ? Mth.clamp(this.displayChakra / this.targetMaxChakra, 0.0F, 1.0F)
+                : 0.0F;
+        float staminaRatio = this.targetMaxStamina > 0.0F
+                ? Mth.clamp(this.displayStamina / this.targetMaxStamina, 0.0F, 1.0F)
+                : 0.0F;
+
+        int alphaByte = Mth.clamp((int) Math.round(this.hudAlpha * 255.0F), 0, 255);
+        int whiteTint = ARGB.color(alphaByte, 255, 255, 255);
+        int chakraTint = ARGB.color(alphaByte, 230, 62, 62);
+        int staminaTint = ARGB.color(alphaByte, 56, 206, 98);
+
+        // Background / frame layer (bottom half of 100x44 texture: v=22)
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, barInfo.texture,
+                chakraBarX, barY, 0.0F, (float) BAR_HEIGHT,
+                TEX_WIDTH, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT, whiteTint);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, barInfo.texture,
+                staminaBarX, barY, 0.0F, (float) BAR_HEIGHT,
+                TEX_WIDTH, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT, whiteTint);
+
+        // Fill layer (top half of 100x44 texture: v=0)
+        int chakraFillPx = Math.round(barInfo.width * chakraRatio);
+        if (chakraFillPx > 0) {
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, barInfo.texture,
+                    chakraBarX + barInfo.offset, barY, (float) barInfo.offset, 0.0F,
+                    chakraFillPx, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT, chakraTint);
+        }
+
+        int staminaFillPx = Math.round(barInfo.width * staminaRatio);
+        if (staminaFillPx > 0) {
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, barInfo.texture,
+                    staminaBarX + barInfo.offset, barY, (float) barInfo.offset, 0.0F,
+                    staminaFillPx, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT, staminaTint);
+        }
+
+        if (NarutoConfig.showBarText && alphaByte >= 24) {
+            updateLabelCaches();
+            Font font = this.mc.font;
+            int textY = screenHeight - 26;
+            int textColor = ARGB.color(alphaByte, 255, 255, 255);
+            int outlineColor = ARGB.color(alphaByte, 16, 16, 20);
+
+            int chakraTextX = chakraBarX + (TEX_WIDTH - font.width(this.cachedChakraLabel)) / 2;
+            int staminaTextX = staminaBarX + (TEX_WIDTH - font.width(this.cachedStaminaLabel)) / 2;
+
+            drawOutlinedText(guiGraphics, font, this.cachedChakraLabel, chakraTextX, textY, textColor, outlineColor);
+            drawOutlinedText(guiGraphics, font, this.cachedStaminaLabel, staminaTextX, textY, textColor, outlineColor);
+        }
+    }
+
+    private void updateLabelCaches() {
+        int cNow = Math.round(this.displayChakra);
+        int cMax = Math.round(this.targetMaxChakra);
+        if (cNow != this.cachedChakraInt || cMax != this.cachedMaxChakraInt) {
+            this.cachedChakraInt = cNow;
+            this.cachedMaxChakraInt = cMax;
+            this.cachedChakraLabel = cNow + "/" + cMax;
+        }
+
+        int sNow = Math.round(this.displayStamina);
+        int sMax = Math.round(this.targetMaxStamina);
+        if (sNow != this.cachedStaminaInt || sMax != this.cachedMaxStaminaInt) {
+            this.cachedStaminaInt = sNow;
+            this.cachedMaxStaminaInt = sMax;
+            this.cachedStaminaLabel = sNow + "/" + sMax;
+        }
+    }
+
+    private static void drawOutlinedText(GuiGraphicsExtractor guiGraphics, Font font, String text,
+                                         int x, int y, int color, int outlineColor) {
+        guiGraphics.text(font, text, x - 1, y, outlineColor, false);
+        guiGraphics.text(font, text, x + 1, y, outlineColor, false);
+        guiGraphics.text(font, text, x, y - 1, outlineColor, false);
+        guiGraphics.text(font, text, x, y + 1, outlineColor, false);
+        guiGraphics.text(font, text, x, y, color, false);
+    }
+}

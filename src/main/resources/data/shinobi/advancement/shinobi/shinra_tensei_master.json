@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/kage_promotion",
+  "display": {
+    "icon": {
+      "id": "shinobi:blank_jutsu_scroll"
+    },
+    "title": {
+      "translate": "advancements.shinobi.shinra_tensei_master.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.shinra_tensei_master.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "shinra_tensei": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "shinra_tensei"
+      }
+    }
+  }
+}

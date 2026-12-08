@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "shinobi:item/uchiha_boss_spawn_egg"
+  }
+}

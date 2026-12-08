@@ -1,0 +1,34 @@
+{
+  "structures": [
+    {
+      "structure": "shinobi:konoha_village",
+      "weight": 6
+    },
+    {
+      "structure": "shinobi:suna_village",
+      "weight": 6
+    },
+    {
+      "structure": "shinobi:kiri_village",
+      "weight": 6
+    },
+    {
+      "structure": "shinobi:kumo_village",
+      "weight": 6
+    },
+    {
+      "structure": "shinobi:iwa_village",
+      "weight": 6
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 21478310,
+    "spacing": 40,
+    "separation": 20,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 10
+    }
+  }
+}

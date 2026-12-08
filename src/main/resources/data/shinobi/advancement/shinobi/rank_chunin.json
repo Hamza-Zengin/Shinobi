@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/rank_genin",
+  "display": {
+    "icon": {
+      "id": "shinobi:chunin_vest"
+    },
+    "title": {
+      "translate": "advancements.shinobi.rank_chunin.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.rank_chunin.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "chunin": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "rank_up",
+        "target": "CHUNIN"
+      }
+    }
+  }
+}

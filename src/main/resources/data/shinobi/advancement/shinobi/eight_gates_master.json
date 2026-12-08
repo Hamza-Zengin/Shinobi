@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/chakra_control",
+  "display": {
+    "icon": {
+      "id": "shinobi:warring_states_armor"
+    },
+    "title": {
+      "translate": "advancements.shinobi.eight_gates_master.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.eight_gates_master.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "eight_gates_death": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "eight_gates_death"
+      }
+    }
+  }
+}

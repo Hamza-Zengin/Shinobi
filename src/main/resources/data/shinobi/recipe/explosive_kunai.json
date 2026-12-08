@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "shinobi:kunai",
+    "shinobi:paper_bomb"
+  ],
+  "result": {
+    "id": "shinobi:explosive_kunai",
+    "count": 1
+  }
+}

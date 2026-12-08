@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/rank_anbu",
+  "display": {
+    "icon": {
+      "id": "shinobi:kusanagi_sword"
+    },
+    "title": {
+      "translate": "advancements.shinobi.rank_kage.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.rank_kage.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kage": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "rank_up",
+        "target": "KAGE"
+      }
+    }
+  }
+}

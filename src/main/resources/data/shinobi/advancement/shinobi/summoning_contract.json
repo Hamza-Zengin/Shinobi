@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/first_jutsu",
+  "display": {
+    "icon": {
+      "id": "shinobi:summoning_contract_scroll"
+    },
+    "title": {
+      "translate": "advancements.shinobi.summoning_contract.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.summoning_contract.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "summon_ally": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "summoning"
+      }
+    }
+  }
+}

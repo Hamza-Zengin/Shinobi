@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IC ",
+    "ND ",
+    " R "
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "C": "shinobi:chakra_metal_block",
+    "I": "minecraft:iron_block",
+    "D": "minecraft:diamond_sword",
+    "R": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "shinobi:kubikiribocho",
+    "count": 1
+  }
+}

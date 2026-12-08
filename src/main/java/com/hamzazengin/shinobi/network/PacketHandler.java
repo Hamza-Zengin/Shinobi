@@ -1,0 +1,125 @@
+package com.hamzazengin.shinobi.network;
+
+import com.hamzazengin.shinobi.network.c2s.ServerAbilityActivatePacket;
+import com.hamzazengin.shinobi.network.c2s.ServerAbilityChannelPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerSelectClanPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerTriggerHandJutsuPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerUpdateJutsuLoadoutPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
+import com.hamzazengin.shinobi.network.s2c.ClientFlashEffectPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientJutsuStatsSyncPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientMissionsSyncPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientNinjaDataSyncPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientNinjaPublicSyncPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientOpenBingoBookPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientPlayerVelocityPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/**
+ * Registers all C2S and S2C {@link CustomPacketPayload} definitions under protocol version 2
+ * and provides safe server/client packet dispatch helpers.
+ */
+public class PacketHandler {
+
+    public static final String PROTOCOL_VERSION = "2";
+
+    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+
+        // --- C2S Payloads (7) ---
+        registrar.playToServer(ServerAbilityActivatePacket.TYPE, ServerAbilityActivatePacket.STREAM_CODEC,
+                ServerAbilityActivatePacket::handle);
+        registrar.playToServer(ServerAbilityChannelPacket.TYPE, ServerAbilityChannelPacket.STREAM_CODEC,
+                ServerAbilityChannelPacket::handle);
+        registrar.playToServer(ServerSelectClanPacket.TYPE, ServerSelectClanPacket.STREAM_CODEC,
+                ServerSelectClanPacket::handle);
+        registrar.playToServer(ServerRankUpPacket.TYPE, ServerRankUpPacket.STREAM_CODEC,
+                ServerRankUpPacket::handle);
+        registrar.playToServer(ServerUpdateJutsuLoadoutPacket.TYPE, ServerUpdateJutsuLoadoutPacket.STREAM_CODEC,
+                ServerUpdateJutsuLoadoutPacket::handle);
+        registrar.playToServer(ServerMissionActionPacket.TYPE, ServerMissionActionPacket.STREAM_CODEC,
+                ServerMissionActionPacket::handle);
+        registrar.playToServer(ServerTriggerHandJutsuPacket.TYPE, ServerTriggerHandJutsuPacket.STREAM_CODEC,
+                ServerTriggerHandJutsuPacket::handle);
+
+        // --- S2C Payloads (9; client handlers bound in ClientPayloadHandler via RegisterClientPayloadHandlersEvent) ---
+        registrar.playToClient(ClientJutsuEffectPacket.TYPE, ClientJutsuEffectPacket.STREAM_CODEC);
+        registrar.playToClient(ClientCameraShakePacket.TYPE, ClientCameraShakePacket.STREAM_CODEC);
+        registrar.playToClient(ClientFlashEffectPacket.TYPE, ClientFlashEffectPacket.STREAM_CODEC);
+        registrar.playToClient(ClientJutsuStatsSyncPacket.TYPE, ClientJutsuStatsSyncPacket.STREAM_CODEC);
+        registrar.playToClient(ClientMissionsSyncPacket.TYPE, ClientMissionsSyncPacket.STREAM_CODEC);
+        registrar.playToClient(ClientOpenBingoBookPacket.TYPE, ClientOpenBingoBookPacket.STREAM_CODEC);
+        registrar.playToClient(ClientNinjaDataSyncPacket.TYPE, ClientNinjaDataSyncPacket.STREAM_CODEC);
+        registrar.playToClient(ClientNinjaPublicSyncPacket.TYPE, ClientNinjaPublicSyncPacket.STREAM_CODEC);
+        registrar.playToClient(ClientPlayerVelocityPacket.TYPE, ClientPlayerVelocityPacket.STREAM_CODEC);
+    }
+
+    public static void sendToServer(CustomPacketPayload obj) {
+        if (obj != null) {
+            ClientPacketDistributor.sendToServer(obj);
+        }
+    }
+
+    public static void sendToPlayer(CustomPacketPayload obj, ServerPlayer player) {
+        if (obj == null || player == null || player.connection == null) {
+            return;
+        }
+        if (!player.connection.hasChannel(obj)) {
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, obj);
+    }
+
+    public static void sendToTrackingAndSelf(CustomPacketPayload obj, Entity entity) {
+        if (obj == null || entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        if (entity.level() instanceof ServerLevel serverLevel && !allPlayersHaveChannel(serverLevel, obj)) {
+            for (ServerPlayer player : serverLevel.players()) {
+                if (player == entity || player.distanceToSqr(entity) <= 128.0D * 128.0D) {
+                    sendToPlayer(obj, player);
+                }
+            }
+            return;
+        }
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, obj);
+    }
+
+    public static void sentToTrackingAndSelf(CustomPacketPayload obj, Entity entity) {
+        sendToTrackingAndSelf(obj, entity);
+    }
+
+    public static void sentToTracking(CustomPacketPayload obj, Entity entity) {
+        if (obj == null || entity == null || entity.level().isClientSide()) {
+            return;
+        }
+        if (entity.level() instanceof ServerLevel serverLevel && !allPlayersHaveChannel(serverLevel, obj)) {
+            for (ServerPlayer player : serverLevel.players()) {
+                if (player != entity && player.distanceToSqr(entity) <= 128.0D * 128.0D) {
+                    sendToPlayer(obj, player);
+                }
+            }
+            return;
+        }
+        PacketDistributor.sendToPlayersTrackingEntity(entity, obj);
+    }
+
+    private static boolean allPlayersHaveChannel(ServerLevel level, CustomPacketPayload payload) {
+        for (ServerPlayer player : level.players()) {
+            if (player.connection == null || !player.connection.hasChannel(payload)) {
+                return false;
+            }
+        }
+        return true;
+    }
+}

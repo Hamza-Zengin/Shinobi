@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "L L",
+    "GCG",
+    "LLL"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "G": "minecraft:green_dye",
+    "C": "shinobi:chakra_metal"
+  },
+  "result": {
+    "id": "shinobi:chunin_vest",
+    "count": 1
+  }
+}

@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+issueTrackerURL="https://github.com/Hamza-Zengin/shinobi/issues"
+license="${mod_license}"
+
+[[mods]]
+    modId="${mod_id}"
+    version="${mod_version}"
+    displayName="${mod_name}"
+    displayURL="https://github.com/Hamza-Zengin/shinobi"
+    authors="${mod_authors}"
+    logoFile="shinobi_logo.png"
+    description='''
+A comprehensive Shinobi Universe mod for Minecraft 26.3 NeoForge.
+Features 47 data-driven jutsus, 7 ninja clan bloodlines (Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya, Wandering Shinobi), 3D weapons (Kunai, Shuriken, Fūma Shuriken, Samehada, Kusanagi), tactical armors, chakra system, custom animations, sounds, and rogue shinobi entities.
+'''
+
+[[mixins]]
+    config="mixins.shinobi.json"
+
+[[accessTransformers]]
+    file="META-INF/accesstransformer.cfg"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# https://maven.apache.org/enforcer/enforcer-rules/versionRanges.html
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

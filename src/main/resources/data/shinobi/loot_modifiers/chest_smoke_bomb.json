@@ -1,0 +1,16 @@
+{
+  "type": "shinobi:add_naruto_loot",
+  "chance": 0.2,
+  "item": "shinobi:smoke_bomb",
+  "max_count": 6,
+  "min_count": 2,
+  "target_loot_tables": [
+    "minecraft:chests/simple_dungeon",
+    "minecraft:chests/desert_pyramid",
+    "minecraft:chests/jungle_temple",
+    "minecraft:chests/abandoned_mineshaft",
+    "minecraft:chests/village/village_weaponsmith",
+    "minecraft:chests/nether_bridge",
+    "minecraft:chests/stronghold_corridor"
+  ]
+}

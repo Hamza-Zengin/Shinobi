@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "NCN",
+    " D "
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "C": "shinobi:chakra_metal_block",
+    "D": "minecraft:diamond_sword",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "shinobi:kusanagi_sword",
+    "count": 1
+  }
+}

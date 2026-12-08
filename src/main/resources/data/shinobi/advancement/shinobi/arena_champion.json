@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/rank_chunin",
+  "display": {
+    "icon": {
+      "id": "shinobi:anbu_tanto"
+    },
+    "title": {
+      "translate": "advancements.shinobi.arena_champion.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.arena_champion.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "chunin_champion": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "defeat_boss",
+        "target": "chunin_champion"
+      }
+    }
+  }
+}

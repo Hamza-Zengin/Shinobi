@@ -1,0 +1,23 @@
+.gradle/
+eclipse/
+forge/
+out/
+src/generated
+*.iml
+*.ipr
+*.iws
+/src/generated/
+.idea/
+classes/
+run/
+build/
+.env
+
+# Build and runtime logs / bundles / patches
+logs/
+*.log
+*.bundle
+*.patch
+/libs/*.jar
+.cache/
+config/

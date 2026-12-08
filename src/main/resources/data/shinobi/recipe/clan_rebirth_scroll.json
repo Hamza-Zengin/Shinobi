@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NDG",
+    "ESE",
+    "GCG"
+  ],
+  "key": {
+    "N": "minecraft:netherite_scrap",
+    "D": "minecraft:diamond_block",
+    "C": "shinobi:chakra_metal_block",
+    "S": "shinobi:blank_jutsu_scroll",
+    "E": "minecraft:ender_eye",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "shinobi:clan_rebirth_scroll",
+    "count": 1
+  }
+}

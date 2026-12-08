@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "shinobi:kunai",
+    "minecraft:ender_pearl",
+    "minecraft:diamond",
+    "minecraft:gold_ingot",
+    "shinobi:chakra_metal"
+  ],
+  "result": {
+    "id": "shinobi:hiraishin_kunai",
+    "count": 2
+  }
+}

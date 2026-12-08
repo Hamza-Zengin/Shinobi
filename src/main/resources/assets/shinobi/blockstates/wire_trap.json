@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "shinobi:block/wire_trap"
+    },
+    "facing=south": {
+      "model": "shinobi:block/wire_trap",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "shinobi:block/wire_trap",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "shinobi:block/wire_trap",
+      "y": 270
+    }
+  }
+}

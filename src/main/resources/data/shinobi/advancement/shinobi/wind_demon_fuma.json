@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/elemental_master",
+  "display": {
+    "icon": {
+      "id": "shinobi:fuma_shuriken"
+    },
+    "title": {
+      "translate": "advancements.shinobi.wind_demon_fuma.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.wind_demon_fuma.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "fuma_pierce": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "pierce_hit",
+        "target": "fuma_shuriken"
+      }
+    }
+  }
+}

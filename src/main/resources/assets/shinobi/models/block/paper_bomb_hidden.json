@@ -1,0 +1,8 @@
+{
+  "parent": "shinobi:block/paper_bomb",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "0": "shinobi:block/weapons/paperbomb_trans",
+    "particle": "shinobi:block/weapons/paperbomb"
+  }
+}

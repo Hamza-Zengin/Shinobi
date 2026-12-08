@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BNC",
+    "ROR",
+    "BNB"
+  ],
+  "key": {
+    "B": "minecraft:black_wool",
+    "R": "minecraft:red_dye",
+    "C": "shinobi:chakra_metal_block",
+    "N": "minecraft:netherite_ingot",
+    "O": "minecraft:crying_obsidian"
+  },
+  "result": {
+    "id": "shinobi:akatsuki_cloak",
+    "count": 1
+  }
+}

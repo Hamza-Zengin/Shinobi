@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "IVI",
+    "LIL"
+  ],
+  "key": {
+    "S": "minecraft:terracotta",
+    "V": "shinobi:jonin_vest",
+    "I": "shinobi:chakra_metal",
+    "L": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "shinobi:rock_jonin_vest",
+    "count": 1
+  }
+}

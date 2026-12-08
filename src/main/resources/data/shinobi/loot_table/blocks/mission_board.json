@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "shinobi:mission_board",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "shinobi:mission_board",
+            "state": {
+              "part": "bottom_center"
+            }
+          }
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ]
+}

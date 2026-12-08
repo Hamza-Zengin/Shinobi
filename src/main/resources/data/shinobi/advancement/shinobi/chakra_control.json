@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/first_jutsu",
+  "display": {
+    "icon": {
+      "id": "shinobi:military_rations_pill"
+    },
+    "title": {
+      "translate": "advancements.shinobi.chakra_control.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.chakra_control.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "water_walk": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "water_walk"
+      }
+    }
+  }
+}

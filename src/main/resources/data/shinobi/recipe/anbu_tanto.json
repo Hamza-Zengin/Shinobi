@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  C",
+    " D ",
+    "SL "
+  ],
+  "key": {
+    "C": "shinobi:chakra_metal_block",
+    "D": "minecraft:diamond",
+    "S": "minecraft:iron_sword",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "shinobi:anbu_tanto",
+    "count": 1
+  }
+}

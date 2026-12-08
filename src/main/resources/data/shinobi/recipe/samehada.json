@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PCP",
+    "NHN",
+    " D "
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "H": "minecraft:heart_of_the_sea",
+    "C": "shinobi:chakra_metal_block",
+    "D": "minecraft:diamond_sword",
+    "P": "minecraft:prismarine_crystals"
+  },
+  "result": {
+    "id": "shinobi:samehada",
+    "count": 1
+  }
+}

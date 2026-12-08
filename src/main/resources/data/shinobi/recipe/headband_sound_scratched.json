@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "shinobi:headband_sound",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "shinobi:headband_sound_scratched",
+    "count": 1
+  }
+}

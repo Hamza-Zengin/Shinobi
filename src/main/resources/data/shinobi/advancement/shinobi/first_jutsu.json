@@ -1,0 +1,26 @@
+{
+  "parent": "shinobi:shinobi/root",
+  "display": {
+    "icon": {
+      "id": "shinobi:scroll_rasengan"
+    },
+    "title": {
+      "translate": "advancements.shinobi.first_jutsu.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.first_jutsu.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "used_jutsu": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu"
+      }
+    }
+  }
+}

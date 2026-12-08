@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "shinobi:block/stone_lantern"
+    },
+    "facing=south": {
+      "model": "shinobi:block/stone_lantern",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "shinobi:block/stone_lantern",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "shinobi:block/stone_lantern",
+      "y": 270
+    }
+  }
+}

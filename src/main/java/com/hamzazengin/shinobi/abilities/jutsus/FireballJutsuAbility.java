@@ -1,0 +1,78 @@
+package com.hamzazengin.shinobi.abilities.jutsus;
+
+import com.hamzazengin.shinobi.abilities.Ability;
+import com.hamzazengin.shinobi.abilities.ChakraElement;
+import com.hamzazengin.shinobi.capabilities.INinjaData;
+import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
+import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Katon: Great Fireball Technique — instant ranged Fire-nature jutsu whose projectile
+ * speed, cast delay, and lifespan scale with mastery.
+ */
+public class FireballJutsuAbility extends Ability implements Ability.Cooldown {
+
+    @Override
+    public ActivationType activationType() {
+        return ActivationType.INSTANT;
+    }
+
+    @Override
+    public ChakraElement getChakraElement() {
+        return ChakraElement.FIRE;
+    }
+
+    @Override
+    public float getDefaultChakraCost() {
+        return 30.0F;
+    }
+
+    @Override
+    public int getDefaultCooldown() {
+        return 100;
+    }
+
+    @Override
+    public float getDefaultDamage() {
+        return 20.0F;
+    }
+
+    public static int getScaledCastDelayTicks(int mastery) {
+        double progress = Ability.getMasteryProgress(mastery);
+        return Math.max(2, (int) Math.round(10.0D - (8.0D * progress)));
+    }
+
+    public static double getScaledSpeedMult(int mastery) {
+        double progress = Ability.getMasteryProgress(mastery);
+        return 1.0D + (0.25D * progress);
+    }
+
+    public static int getScaledLifeSpan(int mastery) {
+        double progress = Ability.getMasteryProgress(mastery);
+        return 70 + (int) Math.round(25.0D * progress);
+    }
+
+    @Override
+    public void performServer(Player player, INinjaData ninjaData, int ticksActive) {
+        if (player == null || player.level().isClientSide()) {
+            return;
+        }
+        int mastery = ninjaData != null ? ninjaData.getAbilityMastery(this) : 0;
+        double speedMult = getScaledSpeedMult(mastery);
+        int extraLife = Math.max(0, getScaledLifeSpan(mastery) - 70);
+
+        Vec3 look = player.getLookAngle();
+        FireballJutsuEntity fireball = new FireballJutsuEntity(player, look.x, look.y, look.z);
+        fireball.setFireballSpeedAndRange((float) speedMult, extraLife);
+        player.level().addFreshEntity(fireball);
+
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                NarutoSounds.FIREBALL_CAST.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 0.85F, 1.0F);
+    }
+}

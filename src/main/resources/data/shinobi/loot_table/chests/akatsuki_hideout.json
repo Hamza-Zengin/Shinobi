@@ -1,0 +1,96 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 6
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 12,
+          "name": "shinobi:chakra_metal",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "shinobi:explosive_kunai",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 8,
+          "name": "shinobi:military_rations_pill",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:akatsuki_cloak"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:samehada"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:warring_states_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:scroll_stone_spikes"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:scroll_water_dragon"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 6,
+          "name": "shinobi:blank_jutsu_scroll"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "minecraft:gold_ingot",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 7
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

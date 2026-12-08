@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "shinobi:item/kumo_villager_spawn_egg"
+  }
+}

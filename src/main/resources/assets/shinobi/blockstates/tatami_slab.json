@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "shinobi:block/tatami_slab"
+    },
+    "type=double": {
+      "model": "shinobi:block/tatami"
+    },
+    "type=top": {
+      "model": "shinobi:block/tatami_slab_top"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "shinobi:block/deco/tatami_top",
+    "side": "shinobi:block/deco/tatami_side"
+  }
+}

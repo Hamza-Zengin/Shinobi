@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "LLL",
+    "LCL",
+    "L L"
+  ],
+  "key": {
+    "L": "minecraft:leather",
+    "C": "shinobi:chakra_metal"
+  },
+  "result": {
+    "id": "shinobi:shinobi_leggings",
+    "count": 1
+  }
+}

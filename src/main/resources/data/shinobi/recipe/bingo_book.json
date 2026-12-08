@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:ink_sac",
+    "shinobi:chakra_metal"
+  ],
+  "result": {
+    "id": "shinobi:bingo_book",
+    "count": 1
+  }
+}

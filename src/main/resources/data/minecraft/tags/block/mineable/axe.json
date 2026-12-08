@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "shinobi:weapon_rack",
+    "shinobi:tatami",
+    "shinobi:tatami_slab",
+    "shinobi:shoji_panel"
+  ]
+}

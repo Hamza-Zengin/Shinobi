@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "shinobi:chakra_metal_ore",
+    "shinobi:deepslate_chakra_metal_ore",
+    "shinobi:chakra_metal_block",
+    "shinobi:makibishi",
+    "shinobi:wire_trap",
+    "shinobi:stone_lantern"
+  ]
+}

@@ -1,0 +1,48 @@
+package com.hamzazengin.shinobi.entity.projectile;
+
+import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/**
+ * Thrown kunai projectile entity with custom thud impact sound and retrievable kunai pickup.
+ */
+public class KunaiEntity extends AbstractArrow {
+
+    public KunaiEntity(EntityType<? extends KunaiEntity> type, Level worldIn) {
+        super(type, worldIn);
+    }
+
+    public KunaiEntity(Level worldIn, LivingEntity shooter) {
+        this(NarutoEntities.KUNAI.get(), shooter, worldIn);
+    }
+
+    public KunaiEntity(EntityType<? extends KunaiEntity> type, LivingEntity shooter, Level worldIn) {
+        this(type, shooter, worldIn, new ItemStack(NarutoItems.KUNAI.get()));
+    }
+
+    protected KunaiEntity(EntityType<? extends KunaiEntity> type, LivingEntity shooter, Level worldIn, ItemStack pickupItem) {
+        super(type, shooter, worldIn, pickupItem, null);
+    }
+
+    @Override
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
+        return NarutoSounds.KUNAI_THUD.get();
+    }
+
+    @Override
+    public void setSoundEvent(SoundEvent sound) {
+        super.setSoundEvent(this.getDefaultHitGroundSoundEvent());
+    }
+
+    @Override
+    protected ItemStack getDefaultPickupItem() {
+        return new ItemStack(NarutoItems.KUNAI.get());
+    }
+}

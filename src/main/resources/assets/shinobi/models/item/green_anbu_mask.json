@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "shinobi:item/armor/green_anbu_mask"
+  }
+}

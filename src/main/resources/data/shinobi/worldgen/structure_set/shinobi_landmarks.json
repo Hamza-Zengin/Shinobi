@@ -1,0 +1,34 @@
+{
+  "structures": [
+    {
+      "structure": "shinobi:valley_of_the_end",
+      "weight": 5
+    },
+    {
+      "structure": "shinobi:chunin_arena",
+      "weight": 4
+    },
+    {
+      "structure": "shinobi:myobokuzan_shrine",
+      "weight": 4
+    },
+    {
+      "structure": "shinobi:uchiha_shrine",
+      "weight": 4
+    },
+    {
+      "structure": "shinobi:akatsuki_hideout",
+      "weight": 4
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 21478399,
+    "spacing": 36,
+    "separation": 18,
+    "exclusion_zone": {
+      "other_set": "shinobi:shinobi_villages",
+      "chunk_count": 12
+    }
+  }
+}

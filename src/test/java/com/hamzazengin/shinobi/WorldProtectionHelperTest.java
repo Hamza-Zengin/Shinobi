@@ -1,0 +1,55 @@
+package com.hamzazengin.shinobi;
+
+import com.hamzazengin.shinobi.gamerules.NarutoGameRules;
+import com.hamzazengin.shinobi.util.WorldProtectionHelper;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.Bootstrap;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Method;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Behavioral and structural tests for {@link NarutoGameRules} and {@link WorldProtectionHelper}.
+ */
+public class WorldProtectionHelperTest {
+
+    @BeforeAll
+    static void bootstrapRegistries() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
+    @Test
+    @DisplayName("WorldProtectionHelper returns false / ExplosionInteraction.NONE safely for null or disabled config")
+    public void testNullLevelAndConfigSafety() {
+        assertFalse(WorldProtectionHelper.canModifyBlock(null, BlockPos.ZERO, null));
+        assertEquals(Level.ExplosionInteraction.NONE,
+                WorldProtectionHelper.getExplosionInteraction(null, BlockPos.ZERO, null, false));
+        assertEquals(Level.ExplosionInteraction.NONE,
+                WorldProtectionHelper.getExplosionInteraction(null, BlockPos.ZERO, null, true));
+    }
+
+    @Test
+    @DisplayName("NarutoGameRules registers naruto_jutsu_griefing and WorldProtectionHelper exposes expected protection API")
+    public void testProtectionContracts() throws NoSuchMethodException {
+        assertNotNull(NarutoGameRules.NARUTO_JUTSU_GRIEFING);
+        assertEquals(ShinobiMod.MOD_ID, NarutoGameRules.NARUTO_JUTSU_GRIEFING.getId().getNamespace());
+        assertEquals("naruto_jutsu_griefing", NarutoGameRules.NARUTO_JUTSU_GRIEFING.getId().getPath());
+        assertTrue(NarutoGameRules.GAME_RULES.getEntries().contains(NarutoGameRules.NARUTO_JUTSU_GRIEFING));
+
+        Method canModify = WorldProtectionHelper.class.getDeclaredMethod(
+                "canModifyBlock", Level.class, BlockPos.class, Entity.class);
+        assertEquals(boolean.class, canModify.getReturnType());
+
+        Method explosionInteraction = WorldProtectionHelper.class.getDeclaredMethod(
+                "getExplosionInteraction", Level.class, BlockPos.class, Entity.class, boolean.class);
+        assertEquals(Level.ExplosionInteraction.class, explosionInteraction.getReturnType());
+    }
+}

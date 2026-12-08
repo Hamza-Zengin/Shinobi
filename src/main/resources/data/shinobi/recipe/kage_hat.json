@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " G ",
+    "NCN",
+    "LRL"
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "G": "minecraft:gold_block",
+    "C": "shinobi:chakra_metal_block",
+    "R": "minecraft:red_dye",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "shinobi:kage_hat",
+    "count": 1
+  }
+}

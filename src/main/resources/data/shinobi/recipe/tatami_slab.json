@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TTT"
+  ],
+  "key": {
+    "T": "shinobi:tatami"
+  },
+  "result": {
+    "id": "shinobi:tatami_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/select_clan",
+  "display": {
+    "icon": {
+      "id": "shinobi:sealed_ammo_scroll"
+    },
+    "title": {
+      "translate": "advancements.shinobi.clan_uzumaki.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.clan_uzumaki.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "adamantine_chains": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "adamantine_chains"
+      }
+    }
+  }
+}

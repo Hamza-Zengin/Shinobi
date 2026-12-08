@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/select_clan",
+  "display": {
+    "icon": {
+      "id": "shinobi:kunai"
+    },
+    "title": {
+      "translate": "advancements.shinobi.rank_genin.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.rank_genin.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "genin": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "rank_up",
+        "target": "GENIN"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:bowl",
+    "minecraft:wheat",
+    "minecraft:cooked_porkchop",
+    "minecraft:egg"
+  ],
+  "result": {
+    "id": "shinobi:ichiraku_ramen",
+    "count": 1
+  }
+}

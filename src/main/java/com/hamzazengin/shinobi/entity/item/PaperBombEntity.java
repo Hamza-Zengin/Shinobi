@@ -1,0 +1,261 @@
+package com.hamzazengin.shinobi.entity.item;
+
+import com.hamzazengin.shinobi.block.NarutoBlockStates;
+import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.weapons.PaperBombBlock;
+import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.entity.NarutoDataSerialisers;
+import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.util.WorldProtectionHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+import javax.annotation.Nullable;
+
+/**
+ * Primed explosive paper bomb entity. Stays anchored without gravity while its supporting
+ * block remains present, falls under gravity if unanchored, emits flame sparks on client,
+ * and detonates on the server honoring world protection rules.
+ */
+public class PaperBombEntity extends Entity {
+
+    public static final int DEFAULT_FUSE = 80;
+    private static final double GRAVITY_ACCEL = -0.04D;
+    private static final double DRAG_FACTOR = 0.98D;
+    private static final float PARTICLE_SPAWN_CHANCE = 0.30F;
+
+    private static final EntityDataAccessor<Integer> DATA_FUSE_ID =
+            SynchedEntityData.defineId(PaperBombEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Direction> ROTATION =
+            SynchedEntityData.defineId(PaperBombEntity.class, NarutoDataSerialisers.BLOCK_DIRECTION);
+    private static final EntityDataAccessor<AttachFace> VERT_ROT =
+            SynchedEntityData.defineId(PaperBombEntity.class, NarutoDataSerialisers.ATTACH_FACE);
+    private static final EntityDataAccessor<BlockPos> ORIGIN =
+            SynchedEntityData.defineId(PaperBombEntity.class, EntityDataSerializers.BLOCK_POS);
+
+    @Nullable
+    public LivingEntity owner;
+    public BlockState renderBlockState;
+
+    private int life = DEFAULT_FUSE;
+    private boolean anchored = true;
+    @Nullable
+    private BlockPos anchorLoc;
+    private Vec3 anchoredPosition = Vec3.ZERO;
+
+    public PaperBombEntity(EntityType<? extends PaperBombEntity> type, Level worldIn) {
+        super(type, worldIn);
+        this.blocksBuilding = true;
+        this.renderBlockState = buildRenderState(Direction.NORTH, AttachFace.FLOOR);
+    }
+
+    public PaperBombEntity(
+            Level worldIn,
+            double x,
+            double y,
+            double z,
+            @Nullable LivingEntity igniter,
+            Direction direction,
+            AttachFace face,
+            @Nullable BlockPos anchorTo
+    ) {
+        this(NarutoEntities.PAPER_BOMB.get(), worldIn);
+        this.setPos(x, y, z);
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
+        this.owner = igniter;
+        this.setOrigin(BlockPos.containing(x, y, z));
+        this.setRotation(direction != null ? direction : Direction.NORTH);
+        this.setVertRotation(face != null ? face : AttachFace.FLOOR);
+        this.anchorLoc = anchorTo;
+        this.anchoredPosition = new Vec3(x, y, z);
+        this.anchored = anchorTo != null && !worldIn.getBlockState(anchorTo).isAir();
+        this.setNoGravity(this.anchored);
+        this.setFuse(DEFAULT_FUSE);
+        this.refreshRenderBlockState();
+    }
+
+    public PaperBombEntity(Level worldIn, double x, double y, double z, @Nullable LivingEntity owner) {
+        this(worldIn, x, y, z, owner, Direction.NORTH, AttachFace.FLOOR, BlockPos.containing(x, y, z).below());
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_FUSE_ID, DEFAULT_FUSE);
+        builder.define(ROTATION, Direction.NORTH);
+        builder.define(VERT_ROT, AttachFace.FLOOR);
+        builder.define(ORIGIN, BlockPos.ZERO);
+    }
+
+    public void setOrigin(BlockPos pos) {
+        this.entityData.set(ORIGIN, pos != null ? pos : BlockPos.ZERO);
+    }
+
+    public BlockPos getOrigin() {
+        return this.entityData.get(ORIGIN);
+    }
+
+    public Direction getRotation() {
+        return this.entityData.get(ROTATION);
+    }
+
+    public void setRotation(Direction direction) {
+        Direction safe = (direction != null && direction.getAxis().isHorizontal()) ? direction : Direction.NORTH;
+        this.entityData.set(ROTATION, safe);
+        this.refreshRenderBlockState();
+    }
+
+    public AttachFace getVertRotation() {
+        return this.entityData.get(VERT_ROT);
+    }
+
+    public void setVertRotation(AttachFace face) {
+        AttachFace safe = face != null ? face : AttachFace.FLOOR;
+        this.entityData.set(VERT_ROT, safe);
+        this.refreshRenderBlockState();
+    }
+
+    public void setFuse(int fuse) {
+        int clamped = Math.max(0, fuse);
+        this.entityData.set(DATA_FUSE_ID, clamped);
+        this.life = clamped;
+    }
+
+    public int getFuse() {
+        return this.entityData.get(DATA_FUSE_ID);
+    }
+
+    public int getLife() {
+        return this.life;
+    }
+
+    public boolean isAnchoredBlockAir() {
+        return this.anchorLoc == null || this.level().getBlockState(this.anchorLoc).isAir();
+    }
+
+    public void setAnchored(boolean anchored) {
+        this.anchored = anchored;
+        this.setNoGravity(anchored);
+        if (!anchored) {
+            this.setVertRotation(AttachFace.FLOOR);
+        }
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (DATA_FUSE_ID.equals(key)) {
+            this.life = this.getFuse();
+        } else if (ROTATION.equals(key) || VERT_ROT.equals(key)) {
+            this.refreshRenderBlockState();
+        }
+    }
+
+    @Override
+    public void tick() {
+        if (this.anchored) {
+            boolean displaced = this.position().distanceToSqr(this.anchoredPosition) > 0.01D
+                    || this.getDeltaMovement().lengthSqr() > 0.0025D;
+            if (this.isAnchoredBlockAir() || displaced) {
+                this.setAnchored(false);
+            } else {
+                this.setDeltaMovement(Vec3.ZERO);
+            }
+        }
+
+        if (!this.anchored) {
+            if (!this.isNoGravity()) {
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, GRAVITY_ACCEL, 0.0D));
+            }
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            Vec3 vel = this.getDeltaMovement().scale(DRAG_FACTOR);
+            if (this.onGround()) {
+                vel = vel.multiply(0.7D, -0.5D, 0.7D);
+            }
+            this.setDeltaMovement(vel);
+        }
+
+        int remaining = this.getFuse() - 1;
+        this.setFuse(remaining);
+
+        if (remaining <= 0) {
+            this.discard();
+            if (!this.level().isClientSide()) {
+                this.explode();
+            }
+        } else {
+            this.updateFluidInteraction();
+            if (this.level().isClientSide() && this.random.nextFloat() < PARTICLE_SPAWN_CHANCE) {
+                this.level().addParticle(
+                        ParticleTypes.FLAME,
+                        this.getX() + (this.random.nextDouble() - 0.5D) * 0.25D,
+                        this.getY() + 0.15D + this.random.nextDouble() * 0.15D,
+                        this.getZ() + (this.random.nextDouble() - 0.5D) * 0.25D,
+                        0.0D, 0.02D, 0.0D
+                );
+            }
+        }
+    }
+
+    protected void explode() {
+        if (this.level().isClientSide()) {
+            return;
+        }
+        Level.ExplosionInteraction interaction = WorldProtectionHelper.getExplosionInteraction(
+                this.level(),
+                this.blockPosition(),
+                this.owner,
+                NarutoConfig.paperbombBlockDamage
+        );
+        this.level().explode(
+                this,
+                this.getX(),
+                this.getY(0.0625D),
+                this.getZ(),
+                NarutoConfig.paperbombExplosionRadius,
+                interaction
+        );
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putShort("Fuse", (short) this.getFuse());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setFuse(input.getShortOr("Fuse", (short) DEFAULT_FUSE));
+    }
+
+    private void refreshRenderBlockState() {
+        this.renderBlockState = buildRenderState(this.getRotation(), this.getVertRotation());
+    }
+
+    private static BlockState buildRenderState(Direction direction, AttachFace face) {
+        return NarutoBlocks.PAPER_BOMB.get().defaultBlockState()
+                .setValue(PaperBombBlock.FACING, direction)
+                .setValue(PaperBombBlock.FACE, face)
+                .setValue(NarutoBlockStates.HIDDEN, false);
+    }
+}

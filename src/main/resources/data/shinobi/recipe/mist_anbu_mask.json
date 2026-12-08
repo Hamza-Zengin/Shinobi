@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WRW",
+    " W "
+  ],
+  "key": {
+    "W": "minecraft:white_terracotta",
+    "R": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "shinobi:mist_anbu_mask",
+    "count": 1
+  }
+}

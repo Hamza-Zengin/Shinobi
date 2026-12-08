@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/select_clan",
+  "display": {
+    "icon": {
+      "id": "shinobi:bone_sword"
+    },
+    "title": {
+      "translate": "advancements.shinobi.clan_kaguya.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.clan_kaguya.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bone_dance": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "bone_dance"
+      }
+    }
+  }
+}

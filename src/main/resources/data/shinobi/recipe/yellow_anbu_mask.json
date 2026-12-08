@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WYW",
+    "WWW",
+    " W "
+  ],
+  "key": {
+    "W": "minecraft:white_terracotta",
+    "Y": "minecraft:yellow_dye"
+  },
+  "result": {
+    "id": "shinobi:yellow_anbu_mask",
+    "count": 1
+  }
+}

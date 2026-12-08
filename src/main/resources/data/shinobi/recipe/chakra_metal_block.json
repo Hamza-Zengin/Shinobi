@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CCC",
+    "CCC"
+  ],
+  "key": {
+    "C": "shinobi:chakra_metal"
+  },
+  "result": {
+    "id": "shinobi:chakra_metal_block",
+    "count": 1
+  }
+}

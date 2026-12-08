@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "RGR",
+    "NCN",
+    "RBR"
+  ],
+  "key": {
+    "R": "minecraft:red_wool",
+    "B": "shinobi:blank_jutsu_scroll",
+    "C": "shinobi:chakra_metal_block",
+    "G": "minecraft:gold_block",
+    "N": "minecraft:netherite_scrap"
+  },
+  "result": {
+    "id": "shinobi:sage_cloak",
+    "count": 1
+  }
+}

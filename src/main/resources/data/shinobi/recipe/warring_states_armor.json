@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NCN",
+    "CRC",
+    "OCO"
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "C": "shinobi:chakra_metal_block",
+    "R": "minecraft:red_dye",
+    "O": "minecraft:obsidian"
+  },
+  "result": {
+    "id": "shinobi:warring_states_armor",
+    "count": 1
+  }
+}

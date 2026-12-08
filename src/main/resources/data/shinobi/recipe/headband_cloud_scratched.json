@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "shinobi:headband_cloud",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "shinobi:headband_cloud_scratched",
+    "count": 1
+  }
+}

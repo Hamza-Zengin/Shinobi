@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "GCG",
+    " P "
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "G": "minecraft:gunpowder",
+    "C": "minecraft:coal"
+  },
+  "result": {
+    "id": "shinobi:smoke_bomb",
+    "count": 4
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " S ",
+    "SCS",
+    " S "
+  ],
+  "key": {
+    "S": "shinobi:shuriken",
+    "C": "shinobi:chakra_metal"
+  },
+  "result": {
+    "id": "shinobi:fuma_shuriken",
+    "count": 2
+  }
+}

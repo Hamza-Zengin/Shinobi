@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "KPS",
+    "PCP",
+    "LPL"
+  ],
+  "key": {
+    "K": "shinobi:kunai",
+    "S": "shinobi:shuriken",
+    "P": "minecraft:paper",
+    "C": "shinobi:chakra_metal",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "shinobi:sealed_ammo_scroll",
+    "count": 1
+  }
+}

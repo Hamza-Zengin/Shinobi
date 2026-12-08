@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/elemental_master",
+  "display": {
+    "icon": {
+      "id": "shinobi:scroll_rasenshuriken"
+    },
+    "title": {
+      "translate": "advancements.shinobi.master_rasenshuriken.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.master_rasenshuriken.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "rasenshuriken": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "rasenshuriken"
+      }
+    }
+  }
+}

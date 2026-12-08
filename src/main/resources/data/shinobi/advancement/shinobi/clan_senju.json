@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/select_clan",
+  "display": {
+    "icon": {
+      "id": "shinobi:kage_hat"
+    },
+    "title": {
+      "translate": "advancements.shinobi.clan_senju.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.clan_senju.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "wood_prison": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "wood_prison"
+      }
+    }
+  }
+}

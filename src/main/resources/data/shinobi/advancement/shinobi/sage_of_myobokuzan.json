@@ -1,0 +1,30 @@
+{
+  "parent": "shinobi:shinobi/chakra_control",
+  "display": {
+    "icon": {
+      "id": "shinobi:sage_cloak"
+    },
+    "title": {
+      "translate": "advancements.shinobi.sage_of_myobokuzan.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.sage_of_myobokuzan.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sage_cloak": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "shinobi:sage_cloak"
+          }
+        ]
+      }
+    }
+  }
+}

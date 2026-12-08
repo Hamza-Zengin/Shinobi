@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "shinobi:konoha_village",
+    "shinobi:suna_village",
+    "shinobi:kiri_village",
+    "shinobi:kumo_village",
+    "shinobi:iwa_village"
+  ]
+}

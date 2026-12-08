@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "chakra_metal",
+  "ingredients": [
+    "shinobi:chakra_metal_block"
+  ],
+  "result": {
+    "id": "shinobi:chakra_metal",
+    "count": 9
+  }
+}

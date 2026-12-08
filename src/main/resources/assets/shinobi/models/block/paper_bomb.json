@@ -1,0 +1,80 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "0": "shinobi:block/weapons/paperbomb",
+    "particle": "shinobi:block/weapons/paperbomb"
+  },
+  "elements": [
+    {
+      "name": "seal_tag",
+      "from": [
+        5.0,
+        0.4,
+        4.0
+      ],
+      "to": [
+        11.0,
+        0.8,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            4,
+            11,
+            5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10,
+            4,
+            11,
+            12
+          ],
+          "rotation": 90,
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5,
+            11,
+            11,
+            12
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5,
+            4,
+            6,
+            12
+          ],
+          "rotation": 270,
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5,
+            4,
+            11,
+            12
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5,
+            12,
+            11,
+            4
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

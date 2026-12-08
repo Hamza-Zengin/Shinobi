@@ -1,0 +1,90 @@
+{
+  "parent": "shinobi:shinobi/root",
+  "display": {
+    "icon": {
+      "id": "shinobi:kazekage_hat"
+    },
+    "title": {
+      "translate": "advancements.shinobi.five_great_nations.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.five_great_nations.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "konoha": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "shinobi:headband_leaf",
+              "shinobi:jonin_vest",
+              "shinobi:kage_hat"
+            ]
+          }
+        ]
+      }
+    },
+    "suna": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "shinobi:headband_sand",
+              "shinobi:sand_jonin_vest",
+              "shinobi:kazekage_hat"
+            ]
+          }
+        ]
+      }
+    },
+    "kiri": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "shinobi:headband_mist",
+              "shinobi:mist_jonin_vest",
+              "shinobi:mizukage_hat"
+            ]
+          }
+        ]
+      }
+    },
+    "kumo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "shinobi:headband_cloud",
+              "shinobi:cloud_jonin_vest",
+              "shinobi:raikage_hat"
+            ]
+          }
+        ]
+      }
+    },
+    "iwa": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "shinobi:headband_rock",
+              "shinobi:rock_jonin_vest",
+              "shinobi:tsuchikage_hat"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

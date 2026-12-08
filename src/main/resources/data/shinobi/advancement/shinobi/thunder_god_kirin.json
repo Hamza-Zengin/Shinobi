@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/elemental_master",
+  "display": {
+    "icon": {
+      "id": "shinobi:scroll_kirin"
+    },
+    "title": {
+      "translate": "advancements.shinobi.thunder_god_kirin.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.thunder_god_kirin.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "kirin": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "kirin"
+      }
+    }
+  }
+}

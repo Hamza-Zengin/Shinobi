@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C C",
+    "IVI",
+    "LIL"
+  ],
+  "key": {
+    "V": "shinobi:chunin_vest",
+    "C": "shinobi:chakra_metal",
+    "I": "minecraft:iron_ingot",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "shinobi:jonin_vest",
+    "count": 1
+  }
+}

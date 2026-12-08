@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GGG",
+    "PPP",
+    "GGG"
+  ],
+  "key": {
+    "G": "minecraft:gunpowder",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "shinobi:paper_bomb",
+    "count": 3
+  }
+}

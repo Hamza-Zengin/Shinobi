@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "D D",
+    "C C",
+    "L L"
+  ],
+  "key": {
+    "C": "shinobi:chakra_metal_block",
+    "D": "minecraft:diamond",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "shinobi:anbu_boots",
+    "count": 1
+  }
+}

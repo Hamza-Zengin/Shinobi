@@ -1,0 +1,73 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:sand_jonin_vest"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:kazekage_hat"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 8,
+          "name": "shinobi:headband_sand"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "shinobi:sealed_ammo_scroll"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 6,
+          "name": "shinobi:fuma_shuriken",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "shinobi:military_rations_pill",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 12,
+          "name": "shinobi:chakra_metal",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

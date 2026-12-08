@@ -1,0 +1,70 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 8,
+          "name": "shinobi:scroll_chidori"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 6,
+          "name": "shinobi:scroll_kirin"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:kusanagi_sword"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "shinobi:warring_states_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "shinobi:anbu_tanto"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:blank_jutsu_scroll"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 12,
+          "name": "shinobi:chakra_metal",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "shinobi:kunai",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

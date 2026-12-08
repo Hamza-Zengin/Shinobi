@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:paper",
+    "shinobi:chakra_metal"
+  ],
+  "result": {
+    "id": "shinobi:chakra_paper",
+    "count": 2
+  }
+}

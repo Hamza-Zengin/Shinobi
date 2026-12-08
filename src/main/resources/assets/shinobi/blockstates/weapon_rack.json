@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "shinobi:block/weapon_rack"
+    },
+    "facing=south": {
+      "model": "shinobi:block/weapon_rack",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "shinobi:block/weapon_rack",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "shinobi:block/weapon_rack",
+      "y": 270
+    }
+  }
+}

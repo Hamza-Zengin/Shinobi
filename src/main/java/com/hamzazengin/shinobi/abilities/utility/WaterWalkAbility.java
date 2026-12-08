@@ -1,0 +1,312 @@
+package com.hamzazengin.shinobi.abilities.utility;
+
+import com.hamzazengin.shinobi.abilities.Ability;
+import com.hamzazengin.shinobi.abilities.ChakraElement;
+import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.capabilities.ChakraNatureLogic;
+import com.hamzazengin.shinobi.capabilities.INinjaData;
+import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
+import com.hamzazengin.shinobi.capabilities.NinjaRank;
+import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.events.PlayerEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
+
+/**
+ * Toggleable utility technique enabling both water surface walking ({@code Suimen Hoko})
+ * and vertical wall/tree climbing ({@code Ki Nobori}).
+ */
+public class WaterWalkAbility extends Ability implements Ability.Toggled {
+
+    public record WaterChecks(boolean steadyCheck, boolean pushUpFast, boolean pushUpNormal) {
+    }
+
+    @Override
+    public ActivationType activationType() {
+        return ActivationType.TOGGLE;
+    }
+
+    @Override
+    public ChakraElement getChakraElement() {
+        return ChakraElement.WATER;
+    }
+
+    @Override
+    public NinjaRank getDefaultRequiredRank() {
+        return NinjaRank.ACADEMY_STUDENT;
+    }
+
+    @Override
+    public boolean isUtilityAbility() {
+        return true;
+    }
+
+    @Override
+    @Nullable
+    public SoundEvent castingSound() {
+        return null;
+    }
+
+    public float computeSustainedChakraCost(@Nullable Player player, @Nullable INinjaData ninjaData, float baseCost) {
+        if (baseCost <= 0.0F) {
+            return 0.0F;
+        }
+        float cost = baseCost;
+        if (ninjaData != null) {
+            cost *= Ability.getChakraCostMultiplier(ninjaData.getAbilityMastery(this));
+            if (ChakraNatureLogic.hasNatureBonus(ninjaData, ChakraElement.WATER)) {
+                cost *= ChakraNatureLogic.NATURE_COST_MULTIPLIER;
+            }
+            if (Ability.isRinneganActive(ninjaData)) {
+                cost *= ChakraNatureLogic.NATURE_COST_MULTIPLIER;
+            }
+        }
+        if (player != null) {
+            ChakraElement hatAffinity = PlayerEvents.getKageHatElement(
+                    player.getItemBySlot(EquipmentSlot.HEAD).getItem());
+            cost = Ability.applyElementalHatDiscount(hatAffinity, ChakraElement.WATER, cost);
+        }
+        return Math.max(0.01F, cost);
+    }
+
+    @Override
+    public boolean handleCost(@Nullable Player player, INinjaData ninjaData, int chargeAmount) {
+        if (ninjaData == null) {
+            return false;
+        }
+        if ((player != null && player.isCreative()) || ninjaData.isCreativeMode()) {
+            return true;
+        }
+
+        Identifier reg = getRegistryName();
+        int activeTicks = (reg != null && ninjaData.getToggleAbilityData() != null)
+                ? ninjaData.getToggleAbilityData().getActiveTicks(reg)
+                : 0;
+
+        if (activeTicks == 0) {
+            float initialCost = getFinalChakraCost(player, ninjaData);
+            if (initialCost > 0.0F) {
+                return tryConsume(player, ninjaData, initialCost, 0.0F, 15);
+            }
+        }
+
+        WaterChecks checks = checkSteadyNormalFastPush(player);
+        boolean wallActive = canWallWalk(player);
+        float baseTickCost = 0.0F;
+        if (checks.pushUpFast() || checks.pushUpNormal()) {
+            baseTickCost = getExtraParam("push_cost", 1.0F);
+        } else if (checks.steadyCheck()) {
+            baseTickCost = getExtraParam("steady_cost", 0.12F);
+        } else if (wallActive) {
+            baseTickCost = getExtraParam("wall_cost", 0.14F);
+        }
+
+        if (baseTickCost <= 0.0F) {
+            return true;
+        }
+        float sustained = computeSustainedChakraCost(player, ninjaData, baseTickCost);
+        if (ninjaData.getChakra() < sustained) {
+            if (player != null) {
+                player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra")
+                        .withStyle(ChatFormatting.RED));
+            }
+            return false;
+        }
+        ninjaData.useChakra(sustained, 15);
+        return true;
+    }
+
+    public WaterChecks checkSteadyNormalFastPush(@Nullable Player player) {
+        if (player == null || player.isSpectator() || player.isShiftKeyDown()) {
+            return new WaterChecks(false, false, false);
+        }
+        Level level = player.level();
+        BlockPos feetPos = BlockPos.containing(player.getX(), player.getY() - 0.1D, player.getZ());
+        BlockPos waistPos = BlockPos.containing(player.getX(), player.getY() + 0.4D, player.getZ());
+        BlockPos chestPos = BlockPos.containing(player.getX(), player.getY() + 0.9D, player.getZ());
+
+        boolean pushFast = triggerWaterWalk(level, chestPos);
+        boolean pushNormal = !pushFast && triggerWaterWalk(level, waistPos);
+        boolean steady = !pushFast && !pushNormal && triggerWaterWalk(level, feetPos);
+        return new WaterChecks(steady, pushFast, pushNormal);
+    }
+
+    public boolean triggerWaterWalk(@Nullable Level level, @Nullable BlockPos blockPos) {
+        if (level == null || blockPos == null) {
+            return false;
+        }
+        FluidState fluid = level.getFluidState(blockPos);
+        return fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER);
+    }
+
+    @Override
+    public void performServer(Player player, INinjaData ninjaData, int ticksActive) {
+        if (player == null || ninjaData == null || player.level().isClientSide()) {
+            return;
+        }
+        applyMovementPhysics(player, ninjaData, false);
+
+        boolean wallActive = canWallWalk(player);
+        if (wallActive && ticksActive % 3 == 0 && player.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    player.getX(), player.getY() + 0.1D, player.getZ(),
+                    2, 0.25D, 0.05D, 0.25D, 0.01D,
+                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+        }
+
+        if (ticksActive > 0 && ticksActive % 180 == 0) {
+            Vec3 vel = player.getDeltaMovement();
+            boolean movingOnWater = isStandingOnWaterSurface(player) && (vel.x * vel.x + vel.z * vel.z) > 1.0E-4D;
+            boolean climbingWall = wallActive && Math.abs(vel.y) > 1.0E-3D;
+            if (movingOnWater || climbingWall) {
+                Identifier reg = getRegistryName();
+                if (reg != null) {
+                    ninjaData.incrementJutsuMastery(reg, true);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void performToggleClient(Player player, INinjaData ninjaData) {
+        if (player == null || ninjaData == null || !player.level().isClientSide()) {
+            return;
+        }
+        applyMovementPhysics(player, ninjaData, true);
+    }
+
+    private void applyMovementPhysics(Player player, INinjaData ninjaData, boolean isClientSide) {
+        if (player.isSpectator() || player.getAbilities().flying) {
+            return;
+        }
+
+        WaterChecks checks = checkSteadyNormalFastPush(player);
+        Vec3 motion = player.getDeltaMovement();
+        double vx = motion.x;
+        double vy = motion.y;
+        double vz = motion.z;
+
+        if (checks.pushUpFast()) {
+            vy = Math.min(0.6D, vy + 0.2D);
+            player.resetFallDistance();
+            player.setDeltaMovement(vx, vy, vz);
+            return;
+        }
+        if (checks.pushUpNormal()) {
+            vy = Math.min(0.2D, vy + 0.1D);
+            player.resetFallDistance();
+            player.setDeltaMovement(vx, vy, vz);
+            return;
+        }
+        if (checks.steadyCheck()) {
+            if (vy < 0.0D) {
+                vy = 0.0D;
+            }
+            player.resetFallDistance();
+            player.setOnGround(true);
+            player.verticalCollision = true;
+            if (player.isFallFlying()) {
+                player.stopFallFlying();
+            }
+            double powerMult = Ability.getPowerMultiplier(ninjaData.getAbilityMastery(this));
+            double masterySpeedBonus = 1.0D + (powerMult - 1.0D) * 0.25D;
+            double speedScale = Math.max(0.25D, NarutoConfig.waterWalkSpeed) * masterySpeedBonus;
+            if (isClientSide && speedScale > 1.0D) {
+                double horizSqr = vx * vx + vz * vz;
+                if (horizSqr > 1.0E-6D && horizSqr < 0.25D) {
+                    double boost = Math.min(1.06D, 1.0D + (speedScale - 1.0D) * 0.15D);
+                    vx *= boost;
+                    vz *= boost;
+                }
+            }
+            player.setDeltaMovement(vx, vy, vz);
+            return;
+        }
+
+        if (canWallWalk(player)) {
+            double horizSpeedSqr = vx * vx + vz * vz;
+            double nextY = computeWallWalkYSpeed(isClientSide, vy, player.zza, player.horizontalCollision, horizSpeedSqr);
+            player.resetFallDistance();
+            player.setDeltaMovement(vx, nextY, vz);
+        }
+    }
+
+    public static boolean hasActiveWaterWalk(@Nullable Player player) {
+        if (player == null || player.isSpectator() || player.isShiftKeyDown()) {
+            return false;
+        }
+        var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
+        return data.isWaterWalkActive()
+                || data.getToggleAbilityData().hasToggleAbility(NarutoAbilities.WATER_WALK.getId());
+    }
+
+    public static boolean isStandingOnWaterSurface(@Nullable Player player) {
+        if (!hasActiveWaterWalk(player) || player.isInWater()) {
+            return false;
+        }
+        BlockPos below = BlockPos.containing(player.getX(), player.getY() - 0.15D, player.getZ());
+        FluidState fluid = player.level().getFluidState(below);
+        return fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER);
+    }
+
+    public static boolean isWallWalkActive(boolean waterWalkActive, boolean crouching,
+                                           boolean inWater, boolean horizontalCollisionOrWall) {
+        return waterWalkActive && !crouching && !inWater && horizontalCollisionOrWall;
+    }
+
+    public static boolean isTouchingClimbableWall(@Nullable Player player) {
+        if (player == null || player.isSpectator() || player.isShiftKeyDown()
+                || player.isInWater() || player.getAbilities().flying) {
+            return false;
+        }
+        AABB probe = player.getBoundingBox().inflate(0.12D, -0.05D, 0.12D);
+        for (VoxelShape shape : player.level().getBlockCollisions(player, probe)) {
+            if (!shape.isEmpty()) {
+                return true;
+            }
+        }
+        return player.horizontalCollision;
+    }
+
+    public static boolean canWallWalk(@Nullable Player player) {
+        if (player == null || player.isSpectator() || player.getAbilities().flying) {
+            return false;
+        }
+        return isWallWalkActive(
+                hasActiveWaterWalk(player),
+                player.isShiftKeyDown(),
+                player.isInWater(),
+                isTouchingClimbableWall(player)
+        );
+    }
+
+    public static boolean shouldClimbWall(float zza, boolean horizontalCollision, double horizontalSpeedSqr) {
+        return zza > 0.05F || horizontalCollision || horizontalSpeedSqr > 1.0E-4D;
+    }
+
+    public static double computeWallWalkYSpeed(boolean isClientSide, double currentYSpeed, float zza,
+                                               boolean horizontalCollision, double horizontalSpeedSqr) {
+        if (isClientSide) {
+            if (shouldClimbWall(zza, horizontalCollision, horizontalSpeedSqr)) {
+                return Math.max(currentYSpeed, 0.28D);
+            }
+            return Math.max(0.0D, currentYSpeed);
+        }
+        return Math.max(0.0D, currentYSpeed);
+    }
+}

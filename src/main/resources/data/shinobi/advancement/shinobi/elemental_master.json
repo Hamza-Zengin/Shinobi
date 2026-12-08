@@ -1,0 +1,26 @@
+{
+  "parent": "shinobi:shinobi/first_jutsu",
+  "display": {
+    "icon": {
+      "id": "shinobi:scroll_kirin"
+    },
+    "title": {
+      "translate": "advancements.shinobi.elemental_master.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.elemental_master.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "elemental_combo": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "elemental_combo"
+      }
+    }
+  }
+}

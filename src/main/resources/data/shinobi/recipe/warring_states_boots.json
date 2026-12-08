@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "C C",
+    "N N",
+    "R R"
+  ],
+  "key": {
+    "N": "minecraft:netherite_ingot",
+    "C": "shinobi:chakra_metal_block",
+    "R": "minecraft:red_dye"
+  },
+  "result": {
+    "id": "shinobi:warring_states_boots",
+    "count": 1
+  }
+}

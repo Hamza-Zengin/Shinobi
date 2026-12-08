@@ -1,0 +1,27 @@
+{
+  "parent": "shinobi:shinobi/select_clan",
+  "display": {
+    "icon": {
+      "id": "shinobi:headband_leaf"
+    },
+    "title": {
+      "translate": "advancements.shinobi.clan_hyuga.title"
+    },
+    "description": {
+      "translate": "advancements.shinobi.clan_hyuga.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "hakke_kusho": {
+      "trigger": "shinobi:ninja_progress",
+      "conditions": {
+        "action": "use_jutsu",
+        "target": "hakke_kusho"
+      }
+    }
+  }
+}
