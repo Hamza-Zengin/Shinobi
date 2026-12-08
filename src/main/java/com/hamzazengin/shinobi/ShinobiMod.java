@@ -16,7 +16,6 @@ import com.hamzazengin.shinobi.entity.NarutoEntities;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.events.PlayerEvents;
 import com.hamzazengin.shinobi.gamerules.NarutoGameRules;
-import com.hamzazengin.shinobi.gametest.ShinobiModGameTests;
 import com.hamzazengin.shinobi.item.NarutoDataComponents;
 import com.hamzazengin.shinobi.item.NarutoItems;
 import com.hamzazengin.shinobi.network.PacketHandler;
@@ -76,7 +75,6 @@ public class ShinobiMod {
         NarutoGameRules.register(modEventBus);
         NarutoStructures.register(modEventBus);
         NinjaCapabilityHandler.register(modEventBus);
-        ShinobiModGameTests.register(modEventBus);
 
         NeoForge.EVENT_BUS.addListener(NarutoCommands::register);
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onAddReloadListeners);

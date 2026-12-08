@@ -23,7 +23,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -32,6 +33,7 @@ import java.util.function.Consumer;
 /**
  * NeoForge GameTests for Shinobi server security, jutsu execution, capability state, and packet codecs.
  */
+@EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class ShinobiModGameTests {
 
     private static final Identifier EMPTY_STRUCTURE = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "empty");
@@ -67,15 +69,11 @@ public class ShinobiModGameTests {
         return false;
     }
 
-    public static void register(IEventBus modEventBus) {
+    @SubscribeEvent
+    public static void registerTestFunctions(RegisterEvent event) {
         if (!isGameTestEnabled()) {
             return;
         }
-        modEventBus.addListener(ShinobiModGameTests::registerTestFunctions);
-        modEventBus.addListener(ShinobiModGameTests::registerGameTests);
-    }
-
-    private static void registerTestFunctions(RegisterEvent event) {
         event.register(Registries.TEST_FUNCTION, helper -> {
             helper.register(FN_SECURITY_AND_RATE_LIMIT, ShinobiModGameTests::testSecurityAndRateLimit);
             helper.register(FN_JUTSU_CHAKRA_AND_COOLDOWN, ShinobiModGameTests::testJutsuChakraAndCooldown);
@@ -84,7 +82,11 @@ public class ShinobiModGameTests {
         });
     }
 
-    private static void registerGameTests(RegisterGameTestsEvent event) {
+    @SubscribeEvent
+    public static void registerGameTests(RegisterGameTestsEvent event) {
+        if (!isGameTestEnabled()) {
+            return;
+        }
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "default"),
                 new TestEnvironmentDefinition.AllOf()
