@@ -26,6 +26,8 @@ public class ShurikenRenderer extends EntityRenderer<ShurikenEntity, ShurikenRen
     public static final Identifier RES_ARROW =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/projectiles/kunai.png");
 
+    public static final double VERTICAL_CENTER_OFFSET = 0.175D;
+
     private final ItemModelResolver itemModelResolver;
     private ItemStack shurikenStack;
 
@@ -67,6 +69,7 @@ public class ShurikenRenderer extends EntityRenderer<ShurikenEntity, ShurikenRen
                        CameraRenderState cameraRenderState) {
         poseStack.pushPose();
         try {
+            poseStack.translate(0.0D, VERTICAL_CENTER_OFFSET, 0.0D);
             poseStack.rotateDegrees(Axis.YP, state.yRot - 90.0F);
             poseStack.rotateDegrees(Axis.ZP, state.xRot);
             poseStack.rotateDegrees(Axis.XP, 90.0F + state.rotOffset * 0.6F);

@@ -1,9 +1,11 @@
 package com.hamzazengin.shinobi.client.renderer;
 
+import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.client.model.item.model.AnbuMaskModel;
 import com.hamzazengin.shinobi.client.model.item.model.HeadbandModel;
 import com.hamzazengin.shinobi.client.model.item.model.KageHatModel;
 import com.hamzazengin.shinobi.client.model.item.model.ShinobiArmorModel;
+import com.hamzazengin.shinobi.client.model.jutsu.JutsuObjMesh;
 import com.hamzazengin.shinobi.item.NarutoItems;
 import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
 import net.minecraft.client.Minecraft;
@@ -24,8 +26,10 @@ public class NarutoRenderer implements ResourceManagerReloadListener {
 
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {
+        JutsuObjMesh.clearCache();
         EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
         if (modelSet == null) {
+            ShinobiMod.LOGGER.warn("Skipping 3D armor model baking during resource reload: EntityModelSet is null");
             return;
         }
 

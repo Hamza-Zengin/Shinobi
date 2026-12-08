@@ -22,6 +22,8 @@ import org.joml.Matrix4f;
  */
 public class SharinganEyesLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
 
+    private static final Identifier SHARINGAN_DEFAULT_EYES_TEXTURE =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_1_tomoe.png");
     private static final Identifier BYAKUGAN_EYES_TEXTURE =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/byakugan_eyes.png");
     private static final Identifier RINNEGAN_EYES_TEXTURE =
@@ -55,9 +57,12 @@ public class SharinganEyesLayer<S extends HumanoidRenderState, M extends Humanoi
             return;
         }
 
-        Identifier texture = (data.hasSharingan() && data.eyeTexture() != null)
-                ? data.eyeTexture()
-                : BYAKUGAN_EYES_TEXTURE;
+        Identifier texture;
+        if (data.hasSharingan()) {
+            texture = data.eyeTexture() != null ? data.eyeTexture() : SHARINGAN_DEFAULT_EYES_TEXTURE;
+        } else {
+            texture = BYAKUGAN_EYES_TEXTURE;
+        }
         renderIrisQuads(poseStack, submitNodeCollector, RenderTypes.entityTranslucent(texture));
     }
 

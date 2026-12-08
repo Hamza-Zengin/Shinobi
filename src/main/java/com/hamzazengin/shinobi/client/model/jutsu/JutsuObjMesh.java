@@ -1,5 +1,6 @@
 package com.hamzazengin.shinobi.client.model.jutsu;
 
+import com.hamzazengin.shinobi.ShinobiMod;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -61,7 +62,19 @@ public final class JutsuObjMesh {
         if (location == null) {
             return EMPTY;
         }
-        return CACHE.computeIfAbsent(location, JutsuObjMesh::loadFromResourceManager);
+        JutsuObjMesh cached = CACHE.get(location);
+        if (cached != null) {
+            return cached;
+        }
+        JutsuObjMesh loaded = loadFromResourceManager(location);
+        if (loaded != EMPTY) {
+            CACHE.put(location, loaded);
+        }
+        return loaded;
+    }
+
+    public static void clearCache() {
+        CACHE.clear();
     }
 
     private static JutsuObjMesh loadFromResourceManager(Identifier location) {
@@ -83,6 +96,7 @@ public final class JutsuObjMesh {
             }
             return parse(lines);
         } catch (IOException | RuntimeException e) {
+            ShinobiMod.LOGGER.warn("Failed to load Jutsu OBJ mesh {}", location, e);
             return EMPTY;
         }
     }

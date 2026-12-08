@@ -17,12 +17,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 WEAPON_DIR = REPO_ROOT / "src/main/resources/assets/shinobi/models/item/weapons"
 BLOCK_DIR = REPO_ROOT / "src/main/resources/assets/shinobi/models/block"
 
-# UV quadrants for 64x64 weapon atlas (with flip_v: true in NeoForge OBJ loader,
-# v=0 is top of PNG, v=1 is bottom of PNG; stay 2px inside each quadrant to avoid bleed)
-UV_BLADE = (0.04, 0.04, 0.46, 0.46)   # TL: primary blade / body
-UV_TRIM  = (0.54, 0.04, 0.96, 0.46)   # TR: secondary edge / seal / trim
-UV_GRIP  = (0.04, 0.54, 0.46, 0.96)   # BL: wrapped handle / grip
-UV_METAL = (0.54, 0.54, 0.96, 0.96)   # BR: guard / pommel / hardware
+# UV quadrants for weapon atlas with flip_v: true in NeoForge OBJ loader.
+# NeoForge maps v_png = 1 - v_obj (where v_png=0 is top of PNG, v_png=1 is bottom).
+# Stay 2px inside each quadrant to avoid bleed.
+UV_BLADE = (0.04, 0.54, 0.46, 0.96)   # TL in PNG: primary blade / body
+UV_TRIM  = (0.54, 0.54, 0.96, 0.96)   # TR in PNG: secondary edge / seal / trim
+UV_GRIP  = (0.04, 0.04, 0.46, 0.46)   # BL in PNG: wrapped handle / grip
+UV_METAL = (0.54, 0.04, 0.96, 0.46)   # BR in PNG: guard / pommel / hardware
 
 
 def vec_sub(a, b):
@@ -118,14 +119,14 @@ class MeshBuilder:
             r1 = ring_pts(*rings[i + 1])
             for k in range(4):
                 kn = (k + 1) % 4
-                self.add_quad(r0[k], r0[kn], r1[kn], r1[k], uv_box)
+                self.add_quad(r0[k], r1[k], r1[kn], r0[kn], uv_box)
 
         if cap_bottom and len(rings) >= 1:
             r0 = ring_pts(*rings[0])
-            self.add_quad(r0[0], r0[3], r0[2], r0[1], uv_box)
+            self.add_quad(r0[0], r0[1], r0[2], r0[3], uv_box)
         if cap_top and len(rings) >= 1:
             rt = ring_pts(*rings[-1])
-            self.add_quad(rt[0], rt[1], rt[2], rt[3], uv_box)
+            self.add_quad(rt[0], rt[3], rt[2], rt[1], uv_box)
 
     def add_oct_prism(self, y0, y1, r0, r1, uv_box=UV_GRIP, cx=0.5, cz=0.5, sides=8):
         """Crisp low-poly faceted tapered prism along Y."""
@@ -140,14 +141,14 @@ class MeshBuilder:
         p1 = pts(y1, r1)
         for i in range(sides):
             j = (i + 1) % sides
-            self.add_quad(p0[i], p0[j], p1[j], p1[i], uv_box)
-        # Caps
+            self.add_quad(p0[i], p1[i], p1[j], p0[j], uv_box)
+        # Caps (outward: bottom -Y, top +Y)
         c_bot = (cx, y0, cz)
         c_top = (cx, y1, cz)
         for i in range(sides):
             j = (i + 1) % sides
-            self.add_tri(c_bot, p0[j], p0[i], uv_box)
-            self.add_tri(c_top, p1[i], p1[j], uv_box)
+            self.add_tri(c_bot, p0[i], p0[j], uv_box)
+            self.add_tri(c_top, p1[j], p1[i], uv_box)
 
     def add_ring(self, cx, cy, cz, r_major, r_minor, uv_box=UV_METAL, segs=8):
         """Low-poly faceted pommel ring lying in the XY plane."""
@@ -155,7 +156,7 @@ class MeshBuilder:
             a0 = 2 * math.pi * i / segs
             a1 = 2 * math.pi * ((i + 1) % segs) / segs
             for s0, s1 in [(0, 1), (1, 2), (2, 3), (3, 0)]:
-                # 4-sided square tube around ring
+                # 4-sided square tube around ring (CCW outward from tube centerline)
                 offs = [
                     (r_minor, 0.0),
                     (0.0, r_minor),
@@ -187,13 +188,13 @@ class MeshBuilder:
         bot = (cx, cy - radius, cz)
         for i in range(slices):
             j = (i + 1) % slices
-            self.add_tri(top, rings[0][i], rings[0][j], uv_box)
-            self.add_tri(bot, rings[-1][j], rings[-1][i], uv_box)
+            self.add_tri(top, rings[0][j], rings[0][i], uv_box)
+            self.add_tri(bot, rings[-1][i], rings[-1][j], uv_box)
         for r_idx in range(len(rings) - 1):
             for i in range(slices):
                 j = (i + 1) % slices
-                self.add_quad(rings[r_idx][i], rings[r_idx + 1][i],
-                              rings[r_idx + 1][j], rings[r_idx][j], uv_box)
+                self.add_quad(rings[r_idx][i], rings[r_idx][j],
+                              rings[r_idx + 1][j], rings[r_idx + 1][i], uv_box)
 
     def write(self, out_dir: Path) -> None:
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -238,69 +239,68 @@ class MeshBuilder:
 # ---------------------------------------------------------------------------
 def build_kunai(explosive: bool = False) -> MeshBuilder:
     m = MeshBuilder("explosive_kunai" if explosive else "kunai")
-    # Crisp 4-faceted diamond kunai blade
+    # Crisp 4-faceted diamond kunai blade (normalized total length ~0.42)
     m.add_diamond_loft([
-        (0.42, 0.022, 0.014),
-        (0.54, 0.088, 0.026),
-        (0.76, 0.056, 0.018),
-        (0.95, 0.004, 0.004),
+        (0.505, 0.038, 0.024),
+        (0.565, 0.088, 0.034),
+        (0.645, 0.056, 0.024),
+        (0.710, 0.008, 0.008),
     ], UV_BLADE)
     # Bolster collar
-    m.add_oct_prism(0.39, 0.42, 0.028, 0.026, UV_METAL, sides=6)
-    # Wrapped grip
-    m.add_oct_prism(0.16, 0.39, 0.024, 0.024, UV_GRIP, sides=6)
+    m.add_oct_prism(0.480, 0.505, 0.046, 0.044, UV_METAL, sides=6)
+    # Wrapped grip (radius >= 0.04 for Minecraft pixel readability)
+    m.add_oct_prism(0.370, 0.480, 0.040, 0.040, UV_GRIP, sides=6)
     # Pommel ring
-    m.add_ring(0.50, 0.11, 0.50, 0.048, 0.011, UV_METAL, segs=8)
+    m.add_ring(0.50, 0.335, 0.50, 0.036, 0.012, UV_METAL, segs=8)
     if explosive:
         # Crisp folded paper bomb tag wrapped around grip + trailing slip
-        m.add_box(0.50, 0.28, 0.50, 0.062, 0.14, 0.062, UV_TRIM)
-        m.add_box(0.545, 0.24, 0.50, 0.016, 0.12, 0.048, UV_TRIM)
+        m.add_box(0.50, 0.425, 0.50, 0.095, 0.095, 0.095, UV_TRIM)
+        m.add_box(0.560, 0.405, 0.50, 0.024, 0.085, 0.062, UV_TRIM)
     return m
 
 
 def build_hiraishin_kunai() -> MeshBuilder:
     m = MeshBuilder("hiraishin_kunai")
-    # Central wide diamond blade
+    # Central wide diamond blade (normalized total length ~0.44)
     m.add_diamond_loft([
-        (0.42, 0.028, 0.016),
-        (0.56, 0.072, 0.024),
-        (0.78, 0.046, 0.016),
-        (0.96, 0.004, 0.004),
+        (0.490, 0.040, 0.024),
+        (0.560, 0.078, 0.032),
+        (0.645, 0.050, 0.022),
+        (0.720, 0.008, 0.008),
     ], UV_BLADE)
     # Twin side prongs (distinctive 3-pronged Flying Raijin silhouette)
     for side in (-1.0, 1.0):
         m.add_diamond_loft([
-            (0.44, 0.018, 0.012),
-            (0.55, 0.036, 0.016),
-            (0.70, 0.005, 0.005),
-        ], UV_BLADE, cx=0.50 + side * 0.085, cz=0.50)
+            (0.500, 0.026, 0.018),
+            (0.555, 0.042, 0.024),
+            (0.620, 0.008, 0.008),
+        ], UV_BLADE, cx=0.50 + side * 0.095, cz=0.50)
         # Bridge connecting side prong to central guard
-        m.add_box(0.50 + side * 0.045, 0.45, 0.50, 0.075, 0.032, 0.022, UV_METAL)
+        m.add_box(0.50 + side * 0.050, 0.505, 0.50, 0.085, 0.034, 0.032, UV_METAL)
     # Gold seal-wrapped grip
-    m.add_oct_prism(0.16, 0.42, 0.026, 0.026, UV_TRIM, sides=6)
-    m.add_ring(0.50, 0.11, 0.50, 0.048, 0.011, UV_METAL, segs=8)
+    m.add_oct_prism(0.365, 0.490, 0.042, 0.042, UV_TRIM, sides=6)
+    m.add_ring(0.50, 0.330, 0.50, 0.038, 0.012, UV_METAL, segs=8)
     return m
 
 
 def build_shuriken(fuma: bool = False) -> MeshBuilder:
     m = MeshBuilder("fuma_shuriken" if fuma else "shuriken")
-    scale = 1.65 if fuma else 1.0
-    hub_r = 0.095 * scale
-    tip_r = 0.26 * scale
-    thick = 0.016 * (1.2 if fuma else 1.0)
+    hub_r = 0.140 if fuma else 0.075
+    tip_r = 0.420 if fuma else 0.210
+    thick = 0.032 if fuma else 0.024
+    w_base = 0.085 if fuma else 0.046
+    w_mid = 0.112 if fuma else 0.062
+    r_mid = 0.250 if fuma else 0.128
     cx, cy, cz = 0.50, 0.50, 0.50
 
     # Central octagonal ring hub
-    m.add_ring(cx, cy, cz, hub_r * 0.72, thick * 1.15, UV_METAL, segs=8)
+    m.add_ring(cx, cy, cz, hub_r * 0.72, thick * 0.90, UV_METAL, segs=8)
 
     # 4 crisp beveled throwing blades
     for k in range(4):
         ang = math.radians(k * 90)
         ca, sa = math.cos(ang), math.sin(ang)
         pa, qa = -sa, ca  # perpendicular
-        w_base = 0.055 * scale
-        w_mid = 0.072 * scale
-        r_mid = 0.155 * scale
 
         def pt(r, w, dz):
             return (cx + ca * r + pa * w, cy + sa * r + qa * w, cz + dz)
@@ -313,154 +313,154 @@ def build_shuriken(fuma: bool = False) -> MeshBuilder:
         c_b = pt(r_mid * 0.92, 0.0, -thick)
         tip = pt(tip_r, 0.0, 0.0)
 
-        # Front facets
-        m.add_tri(b_l, c_f, m_l, UV_BLADE)
-        m.add_tri(b_r, m_r, c_f, UV_TRIM if fuma else UV_BLADE)
-        m.add_tri(m_l, c_f, tip, UV_BLADE)
-        m.add_tri(c_f, m_r, tip, UV_TRIM if fuma else UV_BLADE)
-        # Back facets
-        m.add_tri(b_l, m_l, c_b, UV_BLADE)
-        m.add_tri(b_r, c_b, m_r, UV_BLADE)
-        m.add_tri(m_l, tip, c_b, UV_BLADE)
-        m.add_tri(c_b, tip, m_r, UV_BLADE)
+        # Front facets (+Z outward)
+        m.add_tri(b_l, m_l, c_f, UV_BLADE)
+        m.add_tri(b_r, c_f, m_r, UV_TRIM if fuma else UV_BLADE)
+        m.add_tri(m_l, tip, c_f, UV_BLADE)
+        m.add_tri(c_f, tip, m_r, UV_TRIM if fuma else UV_BLADE)
+        # Back facets (-Z outward)
+        m.add_tri(b_l, c_b, m_l, UV_BLADE)
+        m.add_tri(b_r, m_r, c_b, UV_BLADE)
+        m.add_tri(m_l, c_b, tip, UV_BLADE)
+        m.add_tri(c_b, m_r, tip, UV_BLADE)
     return m
 
 
 def build_senbon() -> MeshBuilder:
     m = MeshBuilder("senbon")
-    # Double-pointed sleek throwing needle
+    # Double-pointed throwing needle (normalized total length 0.32, readable >= 0.02 radius)
     m.add_diamond_loft([
-        (0.06, 0.002, 0.002),
-        (0.24, 0.011, 0.011),
-        (0.76, 0.011, 0.011),
-        (0.94, 0.002, 0.002),
+        (0.340, 0.006, 0.006),
+        (0.400, 0.020, 0.020),
+        (0.600, 0.020, 0.020),
+        (0.660, 0.006, 0.006),
     ], UV_BLADE)
     # Center ribbed grip collar
-    m.add_oct_prism(0.42, 0.58, 0.016, 0.016, UV_GRIP, sides=6)
+    m.add_oct_prism(0.460, 0.540, 0.026, 0.026, UV_GRIP, sides=6)
     return m
 
 
 def build_anbu_tanto() -> MeshBuilder:
     m = MeshBuilder("anbu_tanto")
-    # Short straight shinobi tanto blade with beveled spine
+    # Short straight shinobi tanto blade with beveled spine (total length ~0.76)
     m.add_diamond_loft([
-        (0.34, 0.042, 0.014),
-        (0.84, 0.038, 0.013),
-        (0.94, 0.018, 0.009),
-        (0.99, 0.003, 0.003),
+        (0.340, 0.056, 0.024),
+        (0.740, 0.050, 0.022),
+        (0.830, 0.028, 0.015),
+        (0.880, 0.006, 0.006),
     ], UV_BLADE)
     # Rectangular minimalist tsuba (handguard)
-    m.add_box(0.50, 0.33, 0.50, 0.13, 0.022, 0.072, UV_METAL)
+    m.add_box(0.50, 0.330, 0.50, 0.150, 0.030, 0.084, UV_METAL)
     # Wrapped hilt + pommel cap
-    m.add_oct_prism(0.10, 0.32, 0.026, 0.028, UV_GRIP, sides=6)
-    m.add_box(0.50, 0.09, 0.50, 0.056, 0.024, 0.042, UV_METAL)
+    m.add_oct_prism(0.140, 0.320, 0.040, 0.042, UV_GRIP, sides=6)
+    m.add_box(0.50, 0.130, 0.50, 0.072, 0.028, 0.054, UV_METAL)
     return m
 
 
 def build_kusanagi_sword() -> MeshBuilder:
     m = MeshBuilder("kusanagi_sword")
-    # Long slender straight chokuto blade
+    # Long slender straight chokuto blade (total length 0.96, within [0.0, 1.0])
     m.add_diamond_loft([
-        (0.30, 0.036, 0.014),
-        (0.95, 0.030, 0.012),
-        (1.16, 0.016, 0.008),
-        (1.24, 0.003, 0.003),
+        (0.280, 0.048, 0.024),
+        (0.780, 0.042, 0.020),
+        (0.920, 0.024, 0.014),
+        (0.980, 0.006, 0.006),
     ], UV_BLADE)
     # Sleek collar (habaki)
-    m.add_box(0.50, 0.30, 0.50, 0.088, 0.032, 0.046, UV_METAL)
+    m.add_box(0.50, 0.280, 0.50, 0.110, 0.036, 0.058, UV_METAL)
     # Lacquered straight hilt (tsuka)
-    m.add_oct_prism(0.02, 0.29, 0.026, 0.028, UV_GRIP, sides=6)
+    m.add_oct_prism(0.050, 0.270, 0.040, 0.042, UV_GRIP, sides=6)
     # Gold pommel accent
-    m.add_oct_prism(-0.01, 0.02, 0.030, 0.028, UV_METAL, sides=6)
+    m.add_oct_prism(0.020, 0.050, 0.044, 0.042, UV_METAL, sides=6)
     return m
 
 
 def build_kubikiribocho() -> MeshBuilder:
     m = MeshBuilder("kubikiribocho")
-    # Massive cleaver blade with beveled edge
-    m.add_box(0.52, 0.74, 0.50, 0.24, 0.82, 0.028, UV_BLADE)
+    # Massive cleaver blade with beveled edge (total length 0.98, strictly within [0.0, 1.0])
+    m.add_box(0.52, 0.580, 0.50, 0.220, 0.580, 0.038, UV_BLADE)
     # Tapered cleaver tip
     m.add_diamond_loft([
-        (1.15, 0.12, 0.016),
-        (1.30, 0.05, 0.010),
-        (1.36, 0.006, 0.005),
+        (0.870, 0.110, 0.022),
+        (0.950, 0.050, 0.014),
+        (0.990, 0.010, 0.008),
     ], UV_BLADE, cx=0.52, cz=0.50)
     # Beveled bright cutting edge strip along -X side
-    m.add_box(0.39, 0.74, 0.50, 0.026, 0.80, 0.014, UV_TRIM)
-    # Iconic cutout ring visual frame (two dark accent collars framing the notch)
-    m.add_box(0.54, 0.96, 0.50, 0.09, 0.09, 0.034, UV_METAL)
+    m.add_box(0.40, 0.580, 0.50, 0.032, 0.560, 0.022, UV_TRIM)
+    # Iconic cutout ring visual frame (dark accent collar framing the notch)
+    m.add_box(0.54, 0.730, 0.50, 0.085, 0.085, 0.044, UV_METAL)
     # Heavy reinforced collar & long two-handed wrapped handle
-    m.add_box(0.50, 0.32, 0.50, 0.12, 0.04, 0.052, UV_METAL)
-    m.add_oct_prism(-0.04, 0.30, 0.032, 0.034, UV_GRIP, sides=6)
-    m.add_oct_prism(-0.08, -0.04, 0.042, 0.034, UV_METAL, sides=6)
+    m.add_box(0.50, 0.280, 0.50, 0.130, 0.040, 0.062, UV_METAL)
+    m.add_oct_prism(0.050, 0.260, 0.042, 0.044, UV_GRIP, sides=6)
+    m.add_oct_prism(0.010, 0.050, 0.050, 0.044, UV_METAL, sides=6)
     return m
 
 
 def build_samehada() -> MeshBuilder:
     m = MeshBuilder("samehada")
-    # Broad organic-faceted sharkskin greatsword body
+    # Broad organic-faceted sharkskin greatsword body (total length 0.98, strictly within [0.0, 1.0])
     m.add_diamond_loft([
-        (0.32, 0.075, 0.040),
-        (0.58, 0.135, 0.058),
-        (0.96, 0.155, 0.062),
-        (1.18, 0.110, 0.048),
-        (1.28, 0.030, 0.022),
+        (0.270, 0.075, 0.042),
+        (0.480, 0.132, 0.058),
+        (0.760, 0.150, 0.062),
+        (0.910, 0.105, 0.048),
+        (0.990, 0.030, 0.024),
     ], UV_BLADE)
     # Protruding low-poly serrated shark-scale ridges along both flanks
-    for sy in (0.48, 0.64, 0.80, 0.96, 1.10):
+    for sy in (0.39, 0.52, 0.65, 0.78, 0.89):
         for side in (-1.0, 1.0):
-            m.add_box(0.50 + side * 0.15, sy, 0.50, 0.045, 0.065, 0.032, UV_METAL)
+            m.add_box(0.50 + side * 0.145, sy, 0.50, 0.048, 0.058, 0.036, UV_METAL)
     # Bandage-wrapped handle + skull-like pommel cap
-    m.add_oct_prism(0.00, 0.32, 0.034, 0.038, UV_GRIP, sides=6)
-    m.add_faceted_sphere(0.50, -0.03, 0.50, 0.048, UV_METAL, stacks=4, slices=6)
+    m.add_oct_prism(0.080, 0.270, 0.044, 0.046, UV_GRIP, sides=6)
+    m.add_faceted_sphere(0.50, 0.050, 0.50, 0.040, UV_METAL, stacks=4, slices=6)
     return m
 
 
 def build_gunbai_uchiwa() -> MeshBuilder:
     m = MeshBuilder("gunbai_uchiwa")
-    # Broad iconic war-fan gourd silhouette (two overlapping faceted lobes)
-    m.add_box(0.50, 0.64, 0.50, 0.34, 0.28, 0.032, UV_BLADE)
-    m.add_box(0.50, 0.92, 0.50, 0.44, 0.30, 0.032, UV_BLADE)
+    # Broad iconic war-fan gourd silhouette (total length ~0.95, strictly within [0.0, 1.0])
+    m.add_box(0.50, 0.580, 0.50, 0.320, 0.240, 0.036, UV_BLADE)
+    m.add_box(0.50, 0.810, 0.50, 0.420, 0.260, 0.036, UV_BLADE)
     # Crimson lacquered outer rim bars
-    m.add_box(0.50, 1.08, 0.50, 0.42, 0.034, 0.042, UV_TRIM)
-    m.add_box(0.28, 0.92, 0.50, 0.032, 0.30, 0.042, UV_TRIM)
-    m.add_box(0.72, 0.92, 0.50, 0.032, 0.30, 0.042, UV_TRIM)
-    m.add_box(0.33, 0.64, 0.50, 0.030, 0.28, 0.040, UV_TRIM)
-    m.add_box(0.67, 0.64, 0.50, 0.030, 0.28, 0.040, UV_TRIM)
+    m.add_box(0.50, 0.955, 0.50, 0.420, 0.034, 0.046, UV_TRIM)
+    m.add_box(0.29, 0.810, 0.50, 0.034, 0.260, 0.046, UV_TRIM)
+    m.add_box(0.71, 0.810, 0.50, 0.034, 0.260, 0.046, UV_TRIM)
+    m.add_box(0.34, 0.580, 0.50, 0.032, 0.240, 0.044, UV_TRIM)
+    m.add_box(0.66, 0.580, 0.50, 0.032, 0.240, 0.044, UV_TRIM)
     # Long wooden shaft + pommel chain ring
-    m.add_oct_prism(0.02, 0.50, 0.028, 0.032, UV_GRIP, sides=6)
-    m.add_ring(0.50, -0.02, 0.50, 0.042, 0.011, UV_METAL, segs=8)
+    m.add_oct_prism(0.110, 0.460, 0.040, 0.042, UV_GRIP, sides=6)
+    m.add_ring(0.50, 0.070, 0.50, 0.038, 0.012, UV_METAL, segs=8)
     return m
 
 
 def build_bone_sword() -> MeshBuilder:
     m = MeshBuilder("bone_sword")
-    # Jagged tapered bone blade
+    # Jagged tapered bone blade (total length 0.92, strictly within [0.0, 1.0])
     m.add_diamond_loft([
-        (0.32, 0.048, 0.026),
-        (0.56, 0.056, 0.024),
-        (0.84, 0.040, 0.018),
-        (1.06, 0.020, 0.010),
-        (1.18, 0.004, 0.004),
+        (0.280, 0.056, 0.030),
+        (0.490, 0.062, 0.028),
+        (0.720, 0.046, 0.022),
+        (0.880, 0.024, 0.014),
+        (0.960, 0.006, 0.006),
     ], UV_BLADE)
     # Twin knuckle-bone guard spurs
-    m.add_box(0.50, 0.32, 0.50, 0.16, 0.036, 0.052, UV_TRIM)
+    m.add_box(0.50, 0.280, 0.50, 0.170, 0.040, 0.058, UV_TRIM)
     # Vertebral grip segments
-    for gy in (0.08, 0.15, 0.22, 0.28):
-        m.add_oct_prism(gy, gy + 0.05, 0.026, 0.032, UV_GRIP, sides=6)
-    m.add_faceted_sphere(0.50, 0.05, 0.50, 0.042, UV_TRIM, stacks=4, slices=6)
+    for gy in (0.11, 0.16, 0.21, 0.25):
+        m.add_oct_prism(gy, gy + 0.042, 0.038, 0.044, UV_GRIP, sides=6)
+    m.add_faceted_sphere(0.50, 0.080, 0.50, 0.040, UV_TRIM, stacks=4, slices=6)
     return m
 
 
 def build_bomb(flash: bool = False) -> MeshBuilder:
     m = MeshBuilder("flash_bomb" if flash else "smoke_bomb")
     # Crisp faceted tactical orb
-    m.add_faceted_sphere(0.50, 0.48, 0.50, 0.16, UV_BLADE, stacks=5, slices=8)
+    m.add_faceted_sphere(0.50, 0.480, 0.50, 0.150, UV_BLADE, stacks=5, slices=8)
     # Equatorial tactical band
-    m.add_oct_prism(0.45, 0.51, 0.168, 0.168, UV_GRIP, sides=8)
+    m.add_oct_prism(0.450, 0.510, 0.158, 0.158, UV_GRIP, sides=8)
     # Top fuse neck + glowing fuse cap
-    m.add_oct_prism(0.62, 0.69, 0.052, 0.040, UV_METAL, sides=6)
-    m.add_box(0.50, 0.72, 0.50, 0.028, 0.06, 0.028, UV_TRIM)
+    m.add_oct_prism(0.610, 0.670, 0.052, 0.042, UV_METAL, sides=6)
+    m.add_box(0.50, 0.695, 0.50, 0.034, 0.055, 0.034, UV_TRIM)
     return m
 
 

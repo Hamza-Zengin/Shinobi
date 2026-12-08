@@ -201,7 +201,8 @@ public class NarutoRenderEvents {
                     || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.WATER_WALK.getId()));
 
             int syncedSageStage = data.getSyncedSageStage();
-            boolean hasSageMode = data.isSageModeActive() || syncedSageStage > 0;
+            boolean hasSageMode = data.isSageModeActive()
+                    || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.SAGE_MODE.getId()));
             int resolvedSageStage = hasSageMode ? Math.max(1, Math.min(3, syncedSageStage)) : 0;
 
             return new NinjaRenderStateData(

@@ -27,7 +27,6 @@ import com.hamzazengin.shinobi.worldgen.NarutoStructures;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
@@ -88,7 +87,6 @@ public class ShinobiMod {
         }
     }
 
-    @SubscribeEvent
     public static void onServerStarting(@Nullable ServerStartingEvent event) {
         HiraishinMarkerTracker.clearAll();
         ServerSecurityValidator.resetRateLimits();
@@ -96,7 +94,6 @@ public class ShinobiMod {
         TemporaryLightManager.clearAll();
     }
 
-    @SubscribeEvent
     public static void onServerStopping(@Nullable ServerStoppingEvent event) {
         MinecraftServer server = event != null ? event.getServer() : null;
         HiraishinMarkerTracker.clearAll();
