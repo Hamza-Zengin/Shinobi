@@ -122,7 +122,8 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         float sustained = computeSustainedChakraCost(player, ninjaData, baseTickCost);
         if (ninjaData.getChakra() < sustained) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra")
+                player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra",
+                                Component.translatable(this.getTranslationKey()))
                         .withStyle(ChatFormatting.RED));
             }
             return false;

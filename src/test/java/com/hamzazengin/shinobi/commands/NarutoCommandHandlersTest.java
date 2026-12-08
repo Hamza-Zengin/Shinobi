@@ -82,4 +82,39 @@ public class NarutoCommandHandlersTest {
         assertFalse(NarutoCommandHandlers.isValidJutsu(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "does_not_exist")));
     }
+
+    @Test
+    @DisplayName("resolveJutsuId defaults omitted or minecraft namespace to shinobi and preserves explicit namespaces")
+    public void testResolveJutsuIdDefaultsToShinobiNamespace() {
+        Identifier expected = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinra_tensei");
+        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId("shinra_tensei"));
+        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId("shinobi:shinra_tensei"));
+        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId(Identifier.withDefaultNamespace("shinra_tensei")));
+        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId(expected));
+
+        assertNull(NarutoCommandHandlers.resolveJutsuId((String) null));
+        assertNull(NarutoCommandHandlers.resolveJutsuId((Identifier) null));
+        assertNull(NarutoCommandHandlers.resolveJutsuId("   "));
+        assertNull(NarutoCommandHandlers.resolveJutsuId("../shinra_tensei"));
+        assertNull(NarutoCommandHandlers.resolveJutsuId("INVALID_UPPER"));
+    }
+
+    @Test
+    @DisplayName("NinjaMasteryHelper clamps setMastery and addMastery to [0, MAX_MASTERY]")
+    public void testMasteryCapClampAndOverflowProtection() {
+        java.util.Map<Identifier, Integer> masteryMap = new java.util.HashMap<>();
+        Identifier jutsuId = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinra_tensei");
+
+        com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.setMastery(masteryMap, jutsuId, 1_000_000_000);
+        assertEquals(com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.MAX_MASTERY,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMastery(masteryMap, jutsuId));
+
+        com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.setMastery(masteryMap, jutsuId, -50);
+        assertEquals(0, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMastery(masteryMap, jutsuId));
+
+        com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.setMastery(masteryMap, jutsuId, 9_500);
+        com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.addMastery(masteryMap, jutsuId, Integer.MAX_VALUE);
+        assertEquals(com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.MAX_MASTERY,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMastery(masteryMap, jutsuId));
+    }
 }

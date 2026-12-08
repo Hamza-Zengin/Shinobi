@@ -14,6 +14,8 @@ import java.util.Set;
  */
 public final class NinjaMasteryHelper {
 
+    public static final int MAX_MASTERY = 10_000;
+
     private NinjaMasteryHelper() {}
 
     // --- Jutsu Mastery XP & Tier Calculations ---
@@ -25,13 +27,13 @@ public final class NinjaMasteryHelper {
 
     public static void setMastery(Map<Identifier, Integer> masteryMap, Identifier jutsuId, int amount) {
         if (masteryMap == null || jutsuId == null) return;
-        masteryMap.put(jutsuId, Math.max(0, amount));
+        masteryMap.put(jutsuId, Math.clamp(amount, 0, MAX_MASTERY));
     }
 
     public static void addMastery(Map<Identifier, Integer> masteryMap, Identifier jutsuId, int amount) {
         if (masteryMap == null || jutsuId == null || amount == 0) return;
         int current = getMastery(masteryMap, jutsuId);
-        int updated = Math.max(0, current + amount);
+        int updated = (int) Math.clamp((long) current + amount, 0L, MAX_MASTERY);
         masteryMap.put(jutsuId, updated);
     }
 

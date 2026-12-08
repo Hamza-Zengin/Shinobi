@@ -61,7 +61,8 @@ public class LeapAbility extends Ability implements Ability.Cooldown {
             return false;
         }
         if (player != null && !player.onGround()) {
-            player.sendOverlayMessage(Component.translatable("jutsu.fail.notonground")
+            player.sendOverlayMessage(Component.translatable("jutsu.fail.notonground",
+                            Component.translatable(this.getTranslationKey()))
                     .withStyle(ChatFormatting.RED));
             return false;
         }

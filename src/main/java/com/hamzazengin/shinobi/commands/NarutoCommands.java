@@ -1,24 +1,41 @@
 package com.hamzazengin.shinobi.commands;
 
+import com.hamzazengin.shinobi.abilities.Ability;
+import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * Registers the {@code /naruto} administrative Brigadier command tree,
  * delegating all business logic to {@link NarutoCommandHandlers}.
  */
 public class NarutoCommands {
+
+    private static final SuggestionProvider<CommandSourceStack> JUTSU_SUGGESTIONS = (ctx, builder) -> {
+        List<String> suggestions = new ArrayList<>();
+        for (DeferredHolder<Ability, ? extends Ability> entry : NarutoAbilities.ABILITY.getEntries()) {
+            suggestions.add(entry.getId().getPath());
+            suggestions.add(entry.getId().toString());
+        }
+        return SharedSuggestionProvider.suggest(suggestions, builder);
+    };
 
     public static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("naruto")
@@ -113,47 +130,55 @@ public class NarutoCommands {
                 .then(Commands.literal("list")
                         .executes(ctx -> NarutoCommandHandlers.listJutsus(ctx.getSource())))
                 .then(Commands.literal("cast")
-                        .then(Commands.argument("jutsu", StringArgumentType.string())
-                                .executes(ctx -> NarutoCommandHandlers.castJutsu(ctx.getSource(), singleSelf(ctx.getSource()), StringArgumentType.getString(ctx, "jutsu"))))
+                        .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                .executes(ctx -> NarutoCommandHandlers.castJutsu(ctx.getSource(), singleSelf(ctx.getSource()), IdentifierArgument.getId(ctx, "jutsu"))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("jutsu", StringArgumentType.string())
-                                        .executes(ctx -> NarutoCommandHandlers.castJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), StringArgumentType.getString(ctx, "jutsu"))))))
+                                .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                        .executes(ctx -> NarutoCommandHandlers.castJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu"))))))
                 .then(Commands.literal("unlock")
-                        .then(Commands.argument("jutsu", StringArgumentType.string())
-                                .executes(ctx -> NarutoCommandHandlers.unlockJutsu(ctx.getSource(), singleSelf(ctx.getSource()), StringArgumentType.getString(ctx, "jutsu"))))
+                        .then(Commands.literal("all")
+                                .executes(ctx -> NarutoCommandHandlers.unlockJutsu(ctx.getSource(), singleSelf(ctx.getSource()), "all")))
+                        .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                .executes(ctx -> NarutoCommandHandlers.unlockJutsu(ctx.getSource(), singleSelf(ctx.getSource()), IdentifierArgument.getId(ctx, "jutsu"))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("jutsu", StringArgumentType.string())
-                                        .executes(ctx -> NarutoCommandHandlers.unlockJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), StringArgumentType.getString(ctx, "jutsu"))))))
+                                .then(Commands.literal("all")
+                                        .executes(ctx -> NarutoCommandHandlers.unlockJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), "all")))
+                                .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                        .executes(ctx -> NarutoCommandHandlers.unlockJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu"))))))
                 .then(Commands.literal("lock")
-                        .then(Commands.argument("jutsu", StringArgumentType.string())
-                                .executes(ctx -> NarutoCommandHandlers.lockJutsu(ctx.getSource(), singleSelf(ctx.getSource()), StringArgumentType.getString(ctx, "jutsu"))))
+                        .then(Commands.literal("all")
+                                .executes(ctx -> NarutoCommandHandlers.lockJutsu(ctx.getSource(), singleSelf(ctx.getSource()), "all")))
+                        .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                .executes(ctx -> NarutoCommandHandlers.lockJutsu(ctx.getSource(), singleSelf(ctx.getSource()), IdentifierArgument.getId(ctx, "jutsu"))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("jutsu", StringArgumentType.string())
-                                        .executes(ctx -> NarutoCommandHandlers.lockJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), StringArgumentType.getString(ctx, "jutsu")))))));
+                                .then(Commands.literal("all")
+                                        .executes(ctx -> NarutoCommandHandlers.lockJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), "all")))
+                                .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                        .executes(ctx -> NarutoCommandHandlers.lockJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu")))))));
 
         // /naruto mastery
         root.then(Commands.literal("mastery")
                 .then(Commands.literal("get")
-                        .then(Commands.argument("jutsu", IdentifierArgument.id())
+                        .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
                                 .executes(ctx -> NarutoCommandHandlers.getJutsuMastery(ctx.getSource(), singleSelf(ctx.getSource()), IdentifierArgument.getId(ctx, "jutsu"))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("jutsu", IdentifierArgument.id())
+                                .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
                                         .executes(ctx -> NarutoCommandHandlers.getJutsuMastery(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu"))))))
                 .then(Commands.literal("set")
-                        .then(Commands.argument("jutsu", IdentifierArgument.id())
-                                .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(0, NinjaMasteryHelper.MAX_MASTERY))
                                         .executes(ctx -> NarutoCommandHandlers.setJutsuMastery(ctx.getSource(), singleSelf(ctx.getSource()), IdentifierArgument.getId(ctx, "jutsu"), IntegerArgumentType.getInteger(ctx, "amount")))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("jutsu", IdentifierArgument.id())
-                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0))
+                                .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(0, NinjaMasteryHelper.MAX_MASTERY))
                                                 .executes(ctx -> NarutoCommandHandlers.setJutsuMastery(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu"), IntegerArgumentType.getInteger(ctx, "amount")))))))
                 .then(Commands.literal("add")
-                        .then(Commands.argument("jutsu", IdentifierArgument.id())
-                                .then(Commands.argument("amount", IntegerArgumentType.integer())
+                        .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(-NinjaMasteryHelper.MAX_MASTERY, NinjaMasteryHelper.MAX_MASTERY))
                                         .executes(ctx -> NarutoCommandHandlers.addJutsuMastery(ctx.getSource(), singleSelf(ctx.getSource()), IdentifierArgument.getId(ctx, "jutsu"), IntegerArgumentType.getInteger(ctx, "amount")))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("jutsu", IdentifierArgument.id())
-                                        .then(Commands.argument("amount", IntegerArgumentType.integer())
+                                .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(-NinjaMasteryHelper.MAX_MASTERY, NinjaMasteryHelper.MAX_MASTERY))
                                                 .executes(ctx -> NarutoCommandHandlers.addJutsuMastery(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu"), IntegerArgumentType.getInteger(ctx, "amount"))))))));
 
         // /naruto stats

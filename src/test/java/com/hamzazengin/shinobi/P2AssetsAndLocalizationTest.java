@@ -185,7 +185,7 @@ public class P2AssetsAndLocalizationTest {
 
         Map<String, String> en = loadLang("en_us");
         List<String> enKeys = new ArrayList<>(en.keySet());
-        Assertions.assertEquals(796, enKeys.size(), "Expected 796 total keys in en_us.json");
+        Assertions.assertEquals(844, enKeys.size(), "Expected 844 total keys in en_us.json");
 
         for (String key : P2_KEYS) {
             Assertions.assertTrue(en.containsKey(key), "Missing P2 key in en_us.json: " + key);
@@ -271,6 +271,31 @@ public class P2AssetsAndLocalizationTest {
             Assertions.assertNotNull(bingoDesc, "Missing item.shinobi.bingo_book.desc in " + lang);
             Assertions.assertFalse(bingoDesc.contains("Akatsuki") || bingoDesc.contains("Акацуки") || bingoDesc.contains("暁"),
                     "bingo_book.desc must not falsely claim live Akatsuki tracking in " + lang + ".json");
+        }
+    }
+
+    @Test
+    public void testAllJutsuTranslationKeysExistInAllLanguages() throws IOException {
+        Path abilitiesFile = Paths.get("src/main/java/com/hamzazengin/shinobi/abilities/NarutoAbilities.java");
+        String src = Files.readString(abilitiesFile, StandardCharsets.UTF_8);
+        Matcher m = Pattern.compile("register\\(\"([a-z0-9_]+)\"").matcher(src);
+        List<String> abilityPaths = new ArrayList<>();
+        while (m.find()) {
+            abilityPaths.add(m.group(1));
+        }
+        Assertions.assertEquals(48, abilityPaths.size(), "Expected 48 registered abilities in NarutoAbilities");
+
+        List<String> allLangs = new ArrayList<>();
+        allLangs.add("en_us");
+        allLangs.addAll(NON_EN_LANGS);
+        for (String lang : allLangs) {
+            Map<String, String> data = loadLang(lang);
+            for (String path : abilityPaths) {
+                String key = "jutsu.shinobi." + path;
+                String val = data.get(key);
+                Assertions.assertNotNull(val, "Missing jutsu translation key " + key + " in " + lang + ".json");
+                Assertions.assertFalse(val.isBlank(), "Blank jutsu translation key " + key + " in " + lang + ".json");
+            }
         }
     }
 

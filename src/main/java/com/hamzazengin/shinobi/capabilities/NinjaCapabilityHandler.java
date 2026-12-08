@@ -257,7 +257,7 @@ public class NinjaCapabilityHandler {
         };
 
         if (matches && data.incrementMissionProgress(1)) {
-            player.sendSystemMessage(Component.translatable("naruto.mission.completed")
+            player.sendSystemMessage(Component.translatable("naruto.mission.completed", mission.getTitleComponent())
                     .withStyle(ChatFormatting.GOLD));
         }
     }

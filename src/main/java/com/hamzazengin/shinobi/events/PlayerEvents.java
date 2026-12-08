@@ -460,7 +460,7 @@ public class PlayerEvents {
         if (updated != null) {
             persisted.putString(VISITED_STRUCTURES_KEY, updated);
             if (data.incrementMissionProgress(1)) {
-                player.sendSystemMessage(Component.translatable("naruto.mission.completed")
+                player.sendSystemMessage(Component.translatable("naruto.mission.completed", mission.getTitleComponent())
                         .withStyle(ChatFormatting.GOLD));
             }
         }

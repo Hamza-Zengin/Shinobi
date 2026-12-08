@@ -156,6 +156,37 @@ final class NarutoCommandHandlers {
         return Identifier.tryBuild(ShinobiMod.MOD_ID, raw);
     }
 
+    /**
+     * Resolves a jutsu ID from raw command text, defaulting to {@code shinobi:} when no namespace
+     * is specified and accepting explicit {@code shinobi:<path>} identifiers.
+     */
+    public static Identifier resolveJutsuId(String raw) {
+        if (raw == null || raw.isBlank() || raw.contains("..")) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.contains(":")) {
+            Identifier parsed = Identifier.tryParse(trimmed);
+            return resolveJutsuId(parsed);
+        }
+        return Identifier.tryBuild(ShinobiMod.MOD_ID, trimmed);
+    }
+
+    /**
+     * Normalizes an {@link Identifier} parsed by Brigadier's {@code IdentifierArgument}:
+     * when the namespace was omitted, Minecraft defaults to {@code minecraft:}, which is
+     * remapped to {@code shinobi:}.
+     */
+    public static Identifier resolveJutsuId(Identifier raw) {
+        if (raw == null) {
+            return null;
+        }
+        if ("minecraft".equals(raw.getNamespace())) {
+            return Identifier.tryBuild(ShinobiMod.MOD_ID, raw.getPath());
+        }
+        return raw;
+    }
+
     public static boolean isValidClan(Identifier clanLoc) {
         return clanLoc != null && NarutoClans.getClan(clanLoc) != null;
     }
@@ -259,18 +290,29 @@ final class NarutoCommandHandlers {
     }
 
     // === JUTSU HANDLERS ===
+    static int castJutsu(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId) {
+        Identifier loc = resolveJutsuId(rawJutsuId);
+        return castJutsuById(source, players, loc, rawJutsuId != null ? rawJutsuId.toString() : "null");
+    }
+
     static int castJutsu(CommandSourceStack source, Collection<ServerPlayer> players, String jutsuId) {
-        Identifier loc = tryParseModId(jutsuId);
+        Identifier loc = resolveJutsuId(jutsuId);
+        return castJutsuById(source, players, loc, String.valueOf(jutsuId));
+    }
+
+    private static int castJutsuById(CommandSourceStack source, Collection<ServerPlayer> players,
+                                     Identifier loc, String rawLabel) {
         if (loc == null) {
-            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", String.valueOf(jutsuId))
+            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", rawLabel)
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
         Ability ability = NarutoAbilities.getAbility(loc);
         if (ability == null) {
-            source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", jutsuId));
+            source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", loc.toString()));
             return 0;
         }
+        String displayId = loc.toString();
 
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -279,18 +321,18 @@ final class NarutoCommandHandlers {
                 if (tracker.hasToggleAbility(ability.getRegistryName())) {
                     tracker.removeAbilityEnded(player, data, ability);
                     source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.cast.deactivated",
-                            player.getScoreboardName(), jutsuId).withStyle(ChatFormatting.YELLOW), true);
+                            player.getScoreboardName(), displayId).withStyle(ChatFormatting.YELLOW), true);
                 } else {
                     tracker.addAbilityStarted(player, data, ability);
                     data.addJutsuCast();
                     source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.cast.activated",
-                            player.getScoreboardName(), jutsuId).withStyle(ChatFormatting.GREEN), true);
+                            player.getScoreboardName(), displayId).withStyle(ChatFormatting.GREEN), true);
                 }
             } else {
                 ability.perform(player, data, 0);
                 data.addJutsuCast();
                 source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.cast.performed",
-                        player.getScoreboardName(), jutsuId).withStyle(ChatFormatting.GREEN), true);
+                        player.getScoreboardName(), displayId).withStyle(ChatFormatting.GREEN), true);
             }
         }
         return players.size();
@@ -318,6 +360,11 @@ final class NarutoCommandHandlers {
         return 1;
     }
 
+    static int unlockJutsu(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId) {
+        Identifier loc = resolveJutsuId(rawJutsuId);
+        return unlockJutsuById(source, players, loc, rawJutsuId != null ? rawJutsuId.toString() : "null");
+    }
+
     static int unlockJutsu(CommandSourceStack source, Collection<ServerPlayer> players, String jutsuId) {
         if (jutsuId != null && jutsuId.equalsIgnoreCase("all")) {
             for (ServerPlayer player : players) {
@@ -330,16 +377,20 @@ final class NarutoCommandHandlers {
             }
             return players.size();
         }
+        Identifier loc = resolveJutsuId(jutsuId);
+        return unlockJutsuById(source, players, loc, String.valueOf(jutsuId));
+    }
 
-        Identifier loc = tryParseModId(jutsuId);
+    private static int unlockJutsuById(CommandSourceStack source, Collection<ServerPlayer> players,
+                                       Identifier loc, String rawLabel) {
         if (loc == null) {
-            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", String.valueOf(jutsuId))
+            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", rawLabel)
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
         Ability ability = NarutoAbilities.getAbility(loc);
         if (ability == null) {
-            source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", jutsuId));
+            source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", loc.toString()));
             return 0;
         }
 
@@ -347,9 +398,14 @@ final class NarutoCommandHandlers {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.unlockAbility(loc);
             source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.unlock.single",
-                    player.getScoreboardName(), jutsuId).withStyle(ChatFormatting.GREEN), true);
+                    player.getScoreboardName(), loc.toString()).withStyle(ChatFormatting.GREEN), true);
         }
         return players.size();
+    }
+
+    static int lockJutsu(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId) {
+        Identifier loc = resolveJutsuId(rawJutsuId);
+        return lockJutsuById(source, players, loc, rawJutsuId != null ? rawJutsuId.toString() : "null");
     }
 
     static int lockJutsu(CommandSourceStack source, Collection<ServerPlayer> players, String jutsuId) {
@@ -362,22 +418,26 @@ final class NarutoCommandHandlers {
             }
             return players.size();
         }
+        Identifier loc = resolveJutsuId(jutsuId);
+        return lockJutsuById(source, players, loc, String.valueOf(jutsuId));
+    }
 
-        Identifier loc = tryParseModId(jutsuId);
+    private static int lockJutsuById(CommandSourceStack source, Collection<ServerPlayer> players,
+                                     Identifier loc, String rawLabel) {
         if (loc == null) {
-            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", String.valueOf(jutsuId))
+            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", rawLabel)
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
         if (!isValidJutsu(loc)) {
-            source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", jutsuId));
+            source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", loc.toString()));
             return 0;
         }
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.lockAbility(loc);
             source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.lock.single",
-                    player.getScoreboardName(), jutsuId).withStyle(ChatFormatting.YELLOW), true);
+                    player.getScoreboardName(), loc.toString()).withStyle(ChatFormatting.YELLOW), true);
         }
         return players.size();
     }
@@ -466,24 +526,29 @@ final class NarutoCommandHandlers {
     }
 
     // === MASTERY HANDLERS ===
-    static int setJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier jutsuId, int amount) {
-        if (NarutoAbilities.ABILITY.getEntries().stream().noneMatch(e -> e.getId().equals(jutsuId))) {
-            source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu", jutsuId.toString())
+    static int setJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId, int amount) {
+        Identifier jutsuId = resolveJutsuId(rawJutsuId);
+        if (!isValidJutsu(jutsuId)) {
+            source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu",
+                            jutsuId != null ? jutsuId.toString() : String.valueOf(rawJutsuId))
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
+        int clamped = Math.clamp(amount, 0, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.MAX_MASTERY);
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-            data.setMastery(jutsuId, amount);
+            data.setMastery(jutsuId, clamped);
             source.sendSuccess(() -> Component.translatable("shinobi.command.mastery.set",
-                    player.getScoreboardName(), jutsuId.toString(), amount).withStyle(ChatFormatting.GREEN), true);
+                    player.getScoreboardName(), jutsuId.toString(), clamped).withStyle(ChatFormatting.GREEN), true);
         }
         return players.size();
     }
 
-    static int addJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier jutsuId, int amount) {
-        if (NarutoAbilities.ABILITY.getEntries().stream().noneMatch(e -> e.getId().equals(jutsuId))) {
-            source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu", jutsuId.toString())
+    static int addJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId, int amount) {
+        Identifier jutsuId = resolveJutsuId(rawJutsuId);
+        if (!isValidJutsu(jutsuId)) {
+            source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu",
+                            jutsuId != null ? jutsuId.toString() : String.valueOf(rawJutsuId))
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
@@ -497,9 +562,11 @@ final class NarutoCommandHandlers {
         return players.size();
     }
 
-    static int getJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier jutsuId) {
-        if (NarutoAbilities.ABILITY.getEntries().stream().noneMatch(e -> e.getId().equals(jutsuId))) {
-            source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu", jutsuId.toString())
+    static int getJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId) {
+        Identifier jutsuId = resolveJutsuId(rawJutsuId);
+        if (!isValidJutsu(jutsuId)) {
+            source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu",
+                            jutsuId != null ? jutsuId.toString() : String.valueOf(rawJutsuId))
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
