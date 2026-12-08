@@ -1,0 +1,251 @@
+package com.hamzazengin.shinobi.config;
+
+import com.hamzazengin.shinobi.client.gui.BarDesigns;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Common NeoForge {@link ModConfigSpec} configuration and cached runtime values
+ * for chakra/stamina limits, jutsu balance, weapons, and HUD presentation.
+ */
+public class NarutoConfig {
+
+    public static final String SERVER = "server";
+    public static final String CLIENT = "client";
+    public static final String CATEGORY_PLAYER = "player";
+    public static final String CATEGORY_ENERGY_BARS = "energy_bars";
+    public static final String CATEGORY_JUTSU = "jutsu";
+    public static final String CATEGORY_WEAPONS = "weapons";
+    public static final String CATEGORY_UI = "ui";
+
+    private static final int BAR_DESIGN_COUNT = BarDesigns.BarInfo.values().length;
+
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+
+    // --- Spec Values ---
+    private static final ModConfigSpec.DoubleValue STARTING_CHAKRA_SPEC;
+    private static final ModConfigSpec.DoubleValue STARTING_STAMINA_SPEC;
+    private static final ModConfigSpec.DoubleValue MAX_CHAKRA_SPEC;
+    private static final ModConfigSpec.DoubleValue MAX_STAMINA_SPEC;
+    private static final ModConfigSpec.DoubleValue CHAKRA_REGEN_RATE_SPEC;
+    private static final ModConfigSpec.DoubleValue STAMINA_REGEN_RATE_SPEC;
+    private static final ModConfigSpec.DoubleValue WATER_WALK_SPEED_SPEC;
+
+    private static final ModConfigSpec.BooleanValue JUTSU_WORLD_DAMAGE_SPEC;
+    private static final ModConfigSpec.BooleanValue AMATERASU_PLACE_FIRE_SPEC;
+    private static final ModConfigSpec.IntValue AMATERASU_DURATION_TICKS_SPEC;
+
+    private static final ModConfigSpec.DoubleValue KAWARIMI_MIN_DISTANCE_SPEC;
+    private static final ModConfigSpec.DoubleValue KAWARIMI_MAX_DISTANCE_SPEC;
+    private static final ModConfigSpec.IntValue KAWARIMI_MIN_COOLDOWN_TICKS_SPEC;
+    private static final ModConfigSpec.IntValue KAWARIMI_MAX_COOLDOWN_TICKS_SPEC;
+    private static final ModConfigSpec.IntValue KAWARIMI_MIN_CAST_TICKS_SPEC;
+    private static final ModConfigSpec.IntValue KAWARIMI_MAX_CAST_TICKS_SPEC;
+
+    private static final ModConfigSpec.DoubleValue WATER_LIGHTNING_DAMAGE_MULT_SPEC;
+    private static final ModConfigSpec.IntValue WATER_LIGHTNING_SLOWNESS_TICKS_SPEC;
+    private static final ModConfigSpec.DoubleValue EARTH_LIGHTNING_DAMAGE_MULT_SPEC;
+    private static final ModConfigSpec.DoubleValue WIND_FIRE_SPEED_MULT_SPEC;
+    private static final ModConfigSpec.DoubleValue WIND_FIRE_RADIUS_MULT_SPEC;
+
+    private static final ModConfigSpec.BooleanValue PAPERBOMB_BLOCK_DAMAGE_SPEC;
+    private static final ModConfigSpec.DoubleValue PAPERBOMB_EXPLOSION_RADIUS_SPEC;
+    private static final ModConfigSpec.BooleanValue KUNAI_BLOCK_DAMAGE_SPEC;
+    private static final ModConfigSpec.DoubleValue KUNAI_EXPLOSION_RADIUS_SPEC;
+
+    private static final ModConfigSpec.IntValue CHAKRA_BAR_DESIGN_SPEC;
+    private static final ModConfigSpec.BooleanValue AUTO_HIDE_HUD_SPEC;
+    private static final ModConfigSpec.IntValue HUD_FADE_DELAY_TICKS_SPEC;
+    private static final ModConfigSpec.DoubleValue CAMERA_SHAKE_MULTIPLIER_SPEC;
+    private static final ModConfigSpec.BooleanValue SHOW_BAR_TEXT_SPEC;
+    private static final ModConfigSpec.BooleanValue ENABLE_FIRST_PERSON_JUTSU_SPEC;
+
+    public static final ModConfigSpec MOD_CONFIG;
+
+    // --- Cached Runtime Variables ---
+    public static float startingChakra = 100.0F;
+    public static float startingStamina = 100.0F;
+    public static float maxChakra = 1000.0F;
+    public static float maxStamina = 800.0F;
+    public static float chakraRegenRate = 0.05F;
+    public static float staminaRegenRate = 0.4F;
+    public static double waterWalkSpeed = 1.0D;
+
+    public static boolean jutsuWorldDamage = true;
+    public static boolean amaterasuPlaceFire = true;
+    public static int amaterasuDurationTicks = 200;
+
+    public static double kawarimiMinDistance = 4.0D;
+    public static double kawarimiMaxDistance = 14.0D;
+    public static int kawarimiMinCooldownTicks = 60;
+    public static int kawarimiMaxCooldownTicks = 200;
+    public static int kawarimiMinCastTicks = 0;
+    public static int kawarimiMaxCastTicks = 6;
+
+    public static float waterLightningDamageMultiplier = 1.25F;
+    public static int waterLightningSlownessTicks = 60;
+    public static float earthLightningDamageMultiplier = 0.85F;
+    public static float windFireSpeedMultiplier = 1.35F;
+    public static float windFireRadiusMultiplier = 1.35F;
+
+    public static boolean paperbombBlockDamage = true;
+    public static float paperbombExplosionRadius = 3.0F;
+    public static boolean kunaiBlockDamage = false;
+    public static float kunaiExplosionRadius = 2.0F;
+
+    public static int chakraBarDesign = 0;
+    public static boolean autoHideHud = false;
+    public static int hudFadeDelayTicks = 100;
+    public static double cameraShakeMultiplier = 1.0D;
+    public static boolean showBarText = true;
+    public static boolean enableFirstPersonJutsu = true;
+
+    static {
+        BUILDER.push(SERVER);
+
+        BUILDER.push(CATEGORY_PLAYER);
+        BUILDER.push(CATEGORY_ENERGY_BARS);
+        STARTING_CHAKRA_SPEC = BUILDER.comment("Initial base maximum chakra for a new shinobi")
+                .defineInRange("startingChakra", 100.0D, 10.0D, 10000.0D);
+        STARTING_STAMINA_SPEC = BUILDER.comment("Initial base maximum stamina for a new shinobi")
+                .defineInRange("startingStamina", 100.0D, 10.0D, 10000.0D);
+        MAX_CHAKRA_SPEC = BUILDER.comment("Maximum trainable base chakra cap")
+                .defineInRange("maxChakra", 1000.0D, 100.0D, 100000.0D);
+        MAX_STAMINA_SPEC = BUILDER.comment("Maximum trainable base stamina cap")
+                .defineInRange("maxStamina", 800.0D, 100.0D, 100000.0D);
+        CHAKRA_REGEN_RATE_SPEC = BUILDER.comment("Passive chakra restored per tick when not locked")
+                .defineInRange("chakraRegenRate", 0.05D, 0.001D, 100.0D);
+        STAMINA_REGEN_RATE_SPEC = BUILDER.comment("Passive stamina restored per tick when not locked")
+                .defineInRange("staminaRegenRate", 0.4D, 0.001D, 100.0D);
+        BUILDER.pop();
+
+        WATER_WALK_SPEED_SPEC = BUILDER.comment("Horizontal speed multiplier while walking on water")
+                .defineInRange("waterWalkSpeed", 1.0D, 0.25D, 3.0D);
+        BUILDER.pop();
+
+        BUILDER.push(CATEGORY_JUTSU);
+        JUTSU_WORLD_DAMAGE_SPEC = BUILDER.comment("Allow destructive jutsu terrain/fire effects")
+                .define("jutsuWorldDamage", true);
+        AMATERASU_PLACE_FIRE_SPEC = BUILDER.comment("Allow Amaterasu to place black fire blocks")
+                .define("amaterasuPlaceFire", true);
+        AMATERASU_DURATION_TICKS_SPEC = BUILDER.comment("Lifetime in ticks of Amaterasu black fire blocks")
+                .defineInRange("amaterasuDurationTicks", 200, 1, 24000);
+
+        KAWARIMI_MIN_DISTANCE_SPEC = BUILDER.comment("Kawarimi substitution distance at max mastery")
+                .defineInRange("kawarimiMinDistance", 4.0D, 1.0D, 32.0D);
+        KAWARIMI_MAX_DISTANCE_SPEC = BUILDER.comment("Kawarimi substitution distance at base mastery")
+                .defineInRange("kawarimiMaxDistance", 14.0D, 1.0D, 64.0D);
+        KAWARIMI_MIN_COOLDOWN_TICKS_SPEC = BUILDER.comment("Kawarimi cooldown ticks at max mastery")
+                .defineInRange("kawarimiMinCooldownTicks", 60, 5, 2400);
+        KAWARIMI_MAX_COOLDOWN_TICKS_SPEC = BUILDER.comment("Kawarimi cooldown ticks at base mastery")
+                .defineInRange("kawarimiMaxCooldownTicks", 200, 5, 2400);
+        KAWARIMI_MIN_CAST_TICKS_SPEC = BUILDER.comment("Kawarimi cast delay ticks at max mastery")
+                .defineInRange("kawarimiMinCastTicks", 0, 0, 40);
+        KAWARIMI_MAX_CAST_TICKS_SPEC = BUILDER.comment("Kawarimi cast delay ticks at base mastery")
+                .defineInRange("kawarimiMaxCastTicks", 6, 0, 40);
+
+        WATER_LIGHTNING_DAMAGE_MULT_SPEC = BUILDER.comment("Lightning vs wet/water damage multiplier")
+                .defineInRange("waterLightningDamageMultiplier", 1.25D, 1.0D, 5.0D);
+        WATER_LIGHTNING_SLOWNESS_TICKS_SPEC = BUILDER.comment("Slowness ticks applied by water+lightning conductivity")
+                .defineInRange("waterLightningSlownessTicks", 60, 0, 600);
+        EARTH_LIGHTNING_DAMAGE_MULT_SPEC = BUILDER.comment("Lightning vs earth armor/shield multiplier")
+                .defineInRange("earthLightningDamageMultiplier", 0.85D, 0.1D, 2.0D);
+        WIND_FIRE_SPEED_MULT_SPEC = BUILDER.comment("Fireball speed boost from wind interaction")
+                .defineInRange("windFireSpeedMultiplier", 1.35D, 1.0D, 3.0D);
+        WIND_FIRE_RADIUS_MULT_SPEC = BUILDER.comment("Fireball blast radius boost from wind interaction")
+                .defineInRange("windFireRadiusMultiplier", 1.35D, 1.0D, 3.0D);
+        BUILDER.pop();
+
+        BUILDER.push(CATEGORY_WEAPONS);
+        PAPERBOMB_BLOCK_DAMAGE_SPEC = BUILDER.comment("Allow paper bombs to break blocks")
+                .define("paperbombBlockDamage", true);
+        PAPERBOMB_EXPLOSION_RADIUS_SPEC = BUILDER.comment("Explosion radius of paper bombs")
+                .defineInRange("paperbombExplosionRadius", 3.0D, 0.5D, 16.0D);
+        KUNAI_BLOCK_DAMAGE_SPEC = BUILDER.comment("Allow explosive kunai to break blocks")
+                .define("kunaiBlockDamage", false);
+        KUNAI_EXPLOSION_RADIUS_SPEC = BUILDER.comment("Explosion radius of explosive kunai")
+                .defineInRange("kunaiExplosionRadius", 2.0D, 0.5D, 16.0D);
+        BUILDER.pop();
+
+        BUILDER.pop(); // server
+
+        BUILDER.push(CLIENT);
+        BUILDER.push(CATEGORY_UI);
+        CHAKRA_BAR_DESIGN_SPEC = BUILDER.comment("Index of the chakra/stamina HUD bar design")
+                .defineInRange("chakraBarDesign", 0, 0, Math.max(0, BAR_DESIGN_COUNT - 1));
+        AUTO_HIDE_HUD_SPEC = BUILDER.comment("Automatically fade chakra/stamina HUD when idle and full")
+                .define("autoHideHud", false);
+        HUD_FADE_DELAY_TICKS_SPEC = BUILDER.comment("Idle ticks before auto-hide HUD begins fading")
+                .defineInRange("hudFadeDelayTicks", 100, 0, 2400);
+        CAMERA_SHAKE_MULTIPLIER_SPEC = BUILDER.comment("Intensity multiplier for camera shake effects")
+                .defineInRange("cameraShakeMultiplier", 1.0D, 0.0D, 3.0D);
+        SHOW_BAR_TEXT_SPEC = BUILDER.comment("Display numeric chakra/stamina text above HUD bars")
+                .define("showBarText", true);
+        ENABLE_FIRST_PERSON_JUTSU_SPEC = BUILDER.comment("Render first-person jutsu visual effects")
+                .define("enableFirstPersonJutsu", true);
+        BUILDER.pop();
+        BUILDER.pop(); // client
+
+        MOD_CONFIG = BUILDER.build();
+    }
+
+    public static int clampChakraBarDesign(int index) {
+        int maxIndex = Math.max(0, BarDesigns.BarInfo.values().length - 1);
+        return Math.max(0, Math.min(index, maxIndex));
+    }
+
+    public static int getChakraBarDesign() {
+        return clampChakraBarDesign(chakraBarDesign);
+    }
+
+    public static void loadVariables() {
+        startingChakra = STARTING_CHAKRA_SPEC.get().floatValue();
+        startingStamina = STARTING_STAMINA_SPEC.get().floatValue();
+        maxChakra = MAX_CHAKRA_SPEC.get().floatValue();
+        maxStamina = MAX_STAMINA_SPEC.get().floatValue();
+        chakraRegenRate = CHAKRA_REGEN_RATE_SPEC.get().floatValue();
+        staminaRegenRate = STAMINA_REGEN_RATE_SPEC.get().floatValue();
+        waterWalkSpeed = WATER_WALK_SPEED_SPEC.get();
+
+        jutsuWorldDamage = JUTSU_WORLD_DAMAGE_SPEC.get();
+        amaterasuPlaceFire = AMATERASU_PLACE_FIRE_SPEC.get();
+        amaterasuDurationTicks = AMATERASU_DURATION_TICKS_SPEC.get();
+
+        kawarimiMinDistance = KAWARIMI_MIN_DISTANCE_SPEC.get();
+        kawarimiMaxDistance = KAWARIMI_MAX_DISTANCE_SPEC.get();
+        kawarimiMinCooldownTicks = KAWARIMI_MIN_COOLDOWN_TICKS_SPEC.get();
+        kawarimiMaxCooldownTicks = KAWARIMI_MAX_COOLDOWN_TICKS_SPEC.get();
+        kawarimiMinCastTicks = KAWARIMI_MIN_CAST_TICKS_SPEC.get();
+        kawarimiMaxCastTicks = KAWARIMI_MAX_CAST_TICKS_SPEC.get();
+
+        waterLightningDamageMultiplier = WATER_LIGHTNING_DAMAGE_MULT_SPEC.get().floatValue();
+        waterLightningSlownessTicks = WATER_LIGHTNING_SLOWNESS_TICKS_SPEC.get();
+        earthLightningDamageMultiplier = EARTH_LIGHTNING_DAMAGE_MULT_SPEC.get().floatValue();
+        windFireSpeedMultiplier = WIND_FIRE_SPEED_MULT_SPEC.get().floatValue();
+        windFireRadiusMultiplier = WIND_FIRE_RADIUS_MULT_SPEC.get().floatValue();
+
+        paperbombBlockDamage = PAPERBOMB_BLOCK_DAMAGE_SPEC.get();
+        paperbombExplosionRadius = PAPERBOMB_EXPLOSION_RADIUS_SPEC.get().floatValue();
+        kunaiBlockDamage = KUNAI_BLOCK_DAMAGE_SPEC.get();
+        kunaiExplosionRadius = KUNAI_EXPLOSION_RADIUS_SPEC.get().floatValue();
+
+        chakraBarDesign = clampChakraBarDesign(CHAKRA_BAR_DESIGN_SPEC.get());
+        autoHideHud = AUTO_HIDE_HUD_SPEC.get();
+        hudFadeDelayTicks = HUD_FADE_DELAY_TICKS_SPEC.get();
+        cameraShakeMultiplier = CAMERA_SHAKE_MULTIPLIER_SPEC.get();
+        showBarText = SHOW_BAR_TEXT_SPEC.get();
+        enableFirstPersonJutsu = ENABLE_FIRST_PERSON_JUTSU_SPEC.get();
+    }
+
+    public static void onLoad(ModConfigEvent.Loading configEvent) {
+        if (configEvent != null && configEvent.getConfig().getSpec() == MOD_CONFIG) {
+            loadVariables();
+        }
+    }
+
+    public static void onReload(ModConfigEvent.Reloading configEvent) {
+        if (configEvent != null && configEvent.getConfig().getSpec() == MOD_CONFIG) {
+            loadVariables();
+        }
+    }
+}

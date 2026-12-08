@@ -20,4 +20,4 @@ logs/
 *.patch
 /libs/*.jar
 .cache/
-config/
+/config/
