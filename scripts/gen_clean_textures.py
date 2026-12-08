@@ -276,78 +276,172 @@ def generate_anbu_mask(accent, accent_dark, has_ears: bool, motif: str) -> Image
 
 
 # ---------------------------------------------------------------------------
-# 3. BLOCK TEXTURES (bonsaitree.png 64x32, paperbomb*.png 16x16)
+# 3. BLOCK TEXTURES (bonsaitree.png 64x64, paperbomb*.png 64x64)
 # ---------------------------------------------------------------------------
 def generate_bonsai_texture() -> Image.Image:
     """
-    64x32 clean tile atlas matched to our procedural bonsai_tree.json:
-      [ 0..16,  0..16] Ceramic glazed pot (slate-teal cel-shaded)
-      [16..32,  0..16] Dark rich bonsai soil + moss flecks
-      [32..48,  0..16] Gnarled warm bark
-      [ 0..32, 16..32] Lush cel-shaded pine foliage
-      [32..48, 16..32] Pot gold/terracotta rim accent
+    64x64 modern 4-quadrant tile atlas matched to models/block/bonsai_tree.json:
+      TL [ 0..31,  0..31] (uv 0..8, 0..8):  Matte anthracite ceramic pot + subtle rim highlight
+      TR [32..63,  0..31] (uv 8..16,0..8):  Textured dark bonsai soil + moss flecks
+      BL [ 0..31, 32..63] (uv 0..8, 8..16): Warm gnarled wood bark
+      BR [32..63, 32..63] (uv 8..16,8..16): Layered pine foliage (4 green tones)
     """
-    img = Image.new("RGBA", (64, 32), rgba("#1e242e"))
+    img = Image.new("RGBA", (64, 64), rgba("#252830"))
     d = ImageDraw.Draw(img)
 
-    # Ceramic pot [0..16, 0..16]
-    d.rectangle([0, 0, 15, 15], fill=rgba("#2e4858"))
-    d.rectangle([0, 0, 15, 2], fill=rgba("#486e82"))
-    d.rectangle([0, 12, 15, 15], fill=rgba("#1c2e3a"))
-    d.line([(0, 4), (15, 4)], fill=rgba("#c8a24a"))
-    d.line([(0, 11), (15, 11)], fill=rgba("#142028"))
+    # TL: Matte anthracite / dark ceramic pot [0..31, 0..31]
+    d.rectangle([0, 0, 31, 31], fill=rgba("#2b2f38"))
+    d.rectangle([0, 0, 31, 4], fill=rgba("#434956"))
+    d.line([(0, 5), (31, 5)], fill=rgba("#363b46"))
+    d.line([(0, 8), (31, 8)], fill=rgba("#525866"))
+    d.rectangle([0, 26, 31, 31], fill=rgba("#1d2027"))
+    d.line([(0, 25), (31, 25)], fill=rgba("#22252d"))
+    for py in range(6, 25, 3):
+        for px in range(1, 31, 4):
+            v = (px * 5 + py * 11) % 7
+            if v == 0:
+                d.point((px, py), fill=rgba("#353a45"))
+            elif v == 1:
+                d.point((px + 1, py), fill=rgba("#22252d"))
 
-    # Soil & moss [16..32, 0..16]
-    d.rectangle([16, 0, 31, 15], fill=rgba("#422d1e"))
-    for (sx, sy) in [(18, 2), (24, 5), (20, 11), (27, 10), (22, 7)]:
-        d.rectangle([sx, sy, sx + 1, sy + 1], fill=rgba("#2c1d12"))
-    for (mx, my) in [(19, 6), (26, 3), (28, 12), (21, 13)]:
-        d.rectangle([mx, my, mx + 1, my + 1], fill=rgba("#4e8438"))
-
-    # Bark [32..48, 0..16]
-    d.rectangle([32, 0, 47, 15], fill=rgba("#64422a"))
-    for bx in range(33, 48, 3):
-        d.line([(bx, 0), (bx, 15)], fill=rgba("#462c1a"))
-        d.line([(bx + 1, 2), (bx + 1, 13)], fill=rgba("#845a3a"))
-
-    # Foliage [0..32, 16..32]
-    d.rectangle([0, 16, 31, 31], fill=rgba("#2e6e36"))
-    for fy in range(16, 32, 2):
-        for fx in range(0, 32, 2):
-            v = (fx * 7 + fy * 13) % 11
+    # TR: Textured dark soil + subtle moss [32..63, 0..31]
+    d.rectangle([32, 0, 63, 31], fill=rgba("#3c281a"))
+    for sy in range(0, 32, 2):
+        for sx in range(32, 64, 2):
+            v = (sx * 13 + sy * 7) % 13
             if v < 3:
-                d.rectangle([fx, fy, fx + 1, fy + 1], fill=rgba("#4ca04c"))
-            elif v == 3:
-                d.rectangle([fx, fy, fx + 1, fy + 1], fill=rgba("#6ec260"))
-            elif v > 8:
-                d.rectangle([fx, fy, fx + 1, fy + 1], fill=rgba("#1c4a24"))
+                d.rectangle([sx, sy, sx + 1, sy + 1], fill=rgba("#2b1c12"))
+            elif v == 3 or v == 4:
+                d.rectangle([sx, sy, sx + 1, sy + 1], fill=rgba("#4f3624"))
+            elif v == 5:
+                d.point((sx, sy), fill=rgba("#62442e"))
+            elif v == 11:
+                d.rectangle([sx, sy, sx + 1, sy + 1], fill=rgba("#447434"))
 
-    # Rim accent [32..48, 16..32]
-    d.rectangle([32, 16, 47, 31], fill=rgba("#3b5c70"))
-    d.rectangle([32, 16, 47, 19], fill=rgba("#648ea6"))
-    d.rectangle([32, 28, 47, 31], fill=rgba("#1e303c"))
+    # BL: Warm gnarled wood bark [0..31, 32..63]
+    d.rectangle([0, 32, 31, 63], fill=rgba("#6a442a"))
+    for bx in range(0, 32, 4):
+        d.line([(bx, 32), (bx, 63)], fill=rgba("#4a2d1a"))
+        d.line([(bx + 1, 32), (bx + 1, 63)], fill=rgba("#7d5235"))
+        d.line([(bx + 2, 34), (bx + 2, 61)], fill=rgba("#8c6040"))
+        for by in range(34, 62, 6):
+            off = (bx * 3 + by) % 3
+            d.line([(bx + off, by), (bx + off, by + 2)], fill=rgba("#3b2213"))
+
+    # BR: Layered 4-tone pine foliage [32..63, 32..63]
+    d.rectangle([32, 32, 63, 63], fill=rgba("#2c6e35"))
+    for fy in range(32, 64, 2):
+        for fx in range(32, 64, 2):
+            v = (fx * 11 + fy * 17 + (fx ^ fy) * 3) % 16
+            if v < 4:
+                d.rectangle([fx, fy, fx + 1, fy + 1], fill=rgba("#1d4c25"))
+            elif v < 9:
+                d.rectangle([fx, fy, fx + 1, fy + 1], fill=rgba("#2f7638"))
+            elif v < 13:
+                d.rectangle([fx, fy, fx + 1, fy + 1], fill=rgba("#489c4a"))
+            else:
+                d.rectangle([fx, fy, fx + 1, fy + 1], fill=rgba("#72c262"))
+    # Crisp darker cluster underside accents
+    for fy in range(35, 63, 6):
+        for fx in range(34, 62, 6):
+            d.point((fx, fy), fill=rgba("#153a1c"))
+            d.point((fx + 1, fy), fill=rgba("#153a1c"))
 
     return img
 
 
 def generate_paperbomb_texture(translucent: bool = False) -> Image.Image:
-    alpha = 96 if translucent else 255
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    """
+    64x64 RGBA explosive tag texture:
+      - Warm aged parchment background with subtle edge shading
+      - Fine ink frame, corner ornaments, and seal bars
+      - Crisp centered '爆' (Baku) calligraphy + crimson hanko stamp
+      - Translucent hidden variant at ~20% opacity (alpha=51) with muted contrast
+    """
+    alpha = 51 if translucent else 255  # 51/255 = 20.0% opacity (within 18%-22%)
+
+    def tone(hex_col: str) -> tuple[int, int, int, int]:
+        r, g, b, _ = rgba(hex_col)
+        if translucent:
+            # Lower contrast by blending 35% toward muted parchment midtone
+            mr, mg, mb = 206, 196, 172
+            r = int(r * 0.65 + mr * 0.35)
+            g = int(g * 0.65 + mg * 0.35)
+            b = int(b * 0.65 + mb * 0.35)
+        return (r, g, b, alpha)
+
+    img = Image.new("RGBA", (64, 64), tone("#e8d9b2"))
     d = ImageDraw.Draw(img)
 
-    # Paper tag inside UV [5..11, 4..12] (plus 1px bleed for crisp sampling)
-    d.rectangle([4, 3, 11, 12], fill=rgba("#e6d8b4", alpha))
-    d.rectangle([5, 4, 10, 11], fill=rgba("#f4ebd0", alpha))
-    # Crisp crimson border frame
-    d.rectangle([5, 4, 10, 11], outline=rgba("#a6242c", alpha))
-    # Stylized geometric explosive seal glyph in center
-    ink = rgba("#1e1a20", alpha)
-    d.line([(7, 5), (8, 5)], fill=ink)
-    d.line([(6, 7), (9, 7)], fill=ink)
-    d.line([(7, 6), (7, 10)], fill=ink)
-    d.line([(8, 6), (8, 10)], fill=ink)
-    d.point((6, 9), fill=ink)
-    d.point((9, 9), fill=ink)
+    # Warm parchment base with subtle aged edge vignette
+    d.rectangle([0, 0, 63, 63], fill=tone("#dfd0a6"))
+    d.rectangle([2, 2, 61, 61], fill=tone("#ecdfb9"))
+    d.rectangle([5, 5, 58, 58], fill=tone("#f4ead0"))
+
+    # Fine paper fiber speckles
+    for py in range(4, 60, 4):
+        for px in range(4, 60, 5):
+            if (px * 7 + py * 13) % 5 == 0:
+                d.point((px, py), fill=tone("#e3d3a8"))
+            elif (px * 11 + py * 3) % 7 == 0:
+                d.point((px, py), fill=tone("#faf3e0"))
+
+    ink = tone("#1c181b")
+    ink_soft = tone("#383136")
+    seal_red = tone("#b5262e")
+
+    # Outer & inner ink frame
+    d.rectangle([3, 3, 60, 60], outline=ink, width=2)
+    d.rectangle([7, 7, 56, 56], outline=ink_soft, width=1)
+
+    # Corner ornaments (clean geometric L-accents)
+    for cx, cy, dx, dy in [(7, 7, 1, 1), (56, 7, -1, 1), (7, 56, 1, -1), (56, 56, -1, -1)]:
+        d.line([(cx, cy), (cx + dx * 5, cy)], fill=ink, width=2)
+        d.line([(cx, cy), (cx, cy + dy * 5)], fill=ink, width=2)
+        rx0, rx1 = sorted((cx + dx * 2, cx + dx * 3))
+        ry0, ry1 = sorted((cy + dy * 2, cy + dy * 3))
+        d.rectangle([rx0, ry0, rx1, ry1], fill=ink)
+
+    # Decorative top & bottom seal marks
+    d.line([(20, 11), (43, 11)], fill=ink, width=2)
+    d.line([(20, 52), (43, 52)], fill=ink, width=2)
+    d.rectangle([13, 11, 16, 12], fill=ink_soft)
+    d.rectangle([47, 11, 50, 12], fill=ink_soft)
+    d.rectangle([13, 51, 16, 52], fill=ink_soft)
+    d.rectangle([47, 51, 50, 52], fill=ink_soft)
+
+    # Crisp centered '爆' (Baku) calligraphy inside [14..49, 16..48]
+    # Left radical: 火 (Fire) [14..25, 18..46]
+    d.line([(20, 18), (20, 36)], fill=ink, width=2)       # central stem
+    d.line([(20, 35), (15, 45)], fill=ink, width=2)       # left sweep
+    d.line([(20, 36), (25, 44)], fill=ink, width=2)       # right kick
+    d.line([(15, 25), (17, 30)], fill=ink, width=2)       # left spark
+    d.line([(24, 24), (22, 29)], fill=ink, width=2)       # right spark
+
+    # Right component: 暴 [28..49, 17..46]
+    # Top 日 (Sun) [30..47, 17..26]
+    d.rectangle([30, 17, 47, 26], outline=ink, width=2)
+    d.line([(31, 21), (46, 21)], fill=ink, width=2)
+
+    # Middle 共 [28..49, 29..36]
+    d.line([(30, 31), (47, 31)], fill=ink, width=2)       # upper bar
+    d.line([(34, 28), (34, 35)], fill=ink, width=2)       # left vertical
+    d.line([(43, 28), (43, 35)], fill=ink, width=2)       # right vertical
+    d.line([(28, 35), (49, 35)], fill=ink, width=2)       # wide lower bar
+
+    # Bottom 氺 (Water/burst) [29..49, 36..46]
+    d.line([(38, 36), (38, 46)], fill=ink, width=2)       # vertical hook stem
+    d.line([(36, 45), (38, 46)], fill=ink, width=2)       # hook tip
+    d.line([(35, 36), (29, 41)], fill=ink, width=2)       # left flare
+    d.line([(42, 36), (48, 41)], fill=ink, width=2)       # right flare
+    d.line([(32, 43), (35, 41)], fill=ink, width=2)       # lower-left dot
+    d.line([(42, 41), (46, 44)], fill=ink, width=2)       # lower-right stroke
+
+    # Small crimson hanko stamp in lower-right corner
+    d.rectangle([48, 44, 54, 50], outline=seal_red, width=1)
+    d.line([(50, 46), (52, 46)], fill=seal_red)
+    d.line([(51, 46), (51, 49)], fill=seal_red)
+
     return img
 
 

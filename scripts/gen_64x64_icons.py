@@ -1858,24 +1858,9 @@ def build_all_icons():
     for name, cpal, sym, scr in hb_specs:
         icons[f"armor/headbands/{name}.png"] = ("Headbands", make_headband(cpal, sym, scr))
 
-    # --- Weapons & Consumables (21) ---
+    # --- Consumables, Paper Bomb & Materials (6; 14 3D weapon GUI icons are rendered by scripts/render_weapon_icons.py) ---
     weapons = {
-        "kunai": make_kunai("normal"),
-        "explosive_kunai": make_kunai("explosive"),
-        "hiraishin_kunai": make_kunai("hiraishin"),
-        "shuriken": make_shuriken(),
-        "fuma_shuriken": make_fuma_shuriken(),
-        "senbon": make_senbon(),
-        "anbu_tanto": make_anbu_tanto(),
-        "bone_sword": make_bone_sword(),
-        "chakra_blades": make_chakra_blades(),
-        "kubikiribocho": make_kubikiribocho(),
-        "kusanagi_sword": make_kusanagi_sword(),
-        "samehada": make_samehada(),
-        "gunbai_uchiwa": make_gunbai_uchiwa(),
         "paperbomb": make_paperbomb(),
-        "smoke_bomb": make_smoke_bomb(),
-        "flash_bomb": make_flash_bomb(),
         "ichiraku_ramen": make_ichiraku_ramen(),
         "medical_pouch": make_medical_pouch(),
         "military_rations_pill": make_military_rations_pill(),
