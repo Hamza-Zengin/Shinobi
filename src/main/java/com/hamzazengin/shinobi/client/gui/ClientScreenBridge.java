@@ -12,6 +12,9 @@ public final class ClientScreenBridge {
     }
 
     public static void openMissionsScreen() {
-        Minecraft.getInstance().gui.setScreen(new NinjaMenuScreen(3));
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.gui != null) {
+            mc.gui.setScreen(new NinjaMenuScreen(3));
+        }
     }
 }

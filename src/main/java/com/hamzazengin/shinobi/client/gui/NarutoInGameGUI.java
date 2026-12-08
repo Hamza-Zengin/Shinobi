@@ -36,12 +36,10 @@ public class NarutoInGameGUI {
     private static final int BADGE_MARGIN = 8;
     private static final int BADGE_BOTTOM_OFFSET = 31;
 
-    private final Minecraft mc;
     private final ChakraAndStaminaGUI chakraAndStaminaGUI;
 
     public NarutoInGameGUI() {
-        this.mc = Minecraft.getInstance();
-        this.chakraAndStaminaGUI = new ChakraAndStaminaGUI(this.mc);
+        this.chakraAndStaminaGUI = new ChakraAndStaminaGUI();
     }
 
     @SubscribeEvent
@@ -52,7 +50,9 @@ public class NarutoInGameGUI {
 
     @SubscribeEvent
     public void renderGameOverlay(RenderGuiLayerEvent.Post event) {
-        if (event == null || this.mc.gui.hud.isHidden()) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event == null || mc == null || mc.level == null || mc.player == null
+                || mc.gui == null || mc.gui.hud == null || mc.gui.hud.isHidden()) {
             return;
         }
         Identifier layerName = event.getName();
@@ -149,10 +149,10 @@ public class NarutoInGameGUI {
     }
 
     private void renderFirstPersonVignettes(GuiGraphicsExtractor guiGraphics, float partialTick) {
-        if (!this.mc.options.getCameraType().isFirstPerson()) {
-            return;
-        }
-        if (!(this.mc.getCameraEntity() instanceof Player player)) {
+        Minecraft mc = Minecraft.getInstance();
+        if (guiGraphics == null || mc == null || mc.level == null || mc.options == null
+                || !mc.options.getCameraType().isFirstPerson()
+                || !(mc.getCameraEntity() instanceof Player player)) {
             return;
         }
         INinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -177,7 +177,9 @@ public class NarutoInGameGUI {
     }
 
     public void renderSelectedJutsuHudBadge(GuiGraphicsExtractor guiGraphics) {
-        if (guiGraphics == null || !(this.mc.getCameraEntity() instanceof Player player)) {
+        Minecraft mc = Minecraft.getInstance();
+        if (guiGraphics == null || mc == null || mc.level == null || mc.font == null
+                || !(mc.getCameraEntity() instanceof Player player)) {
             return;
         }
         INinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -187,7 +189,7 @@ public class NarutoInGameGUI {
 
         int screenW = guiGraphics.guiWidth();
         int screenH = guiGraphics.guiHeight();
-        Font font = this.mc.font;
+        Font font = mc.font;
 
         int selectedSlot = ninjaData.getSelectedJutsuSlot();
         Identifier abilityId = ninjaData.getEquippedJutsu(selectedSlot);

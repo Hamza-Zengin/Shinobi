@@ -41,7 +41,7 @@ public class CameraShakeManager {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) {
+        if (mc == null || mc.player == null) {
             return;
         }
         double distance = mc.player.position().distanceTo(sourcePos);

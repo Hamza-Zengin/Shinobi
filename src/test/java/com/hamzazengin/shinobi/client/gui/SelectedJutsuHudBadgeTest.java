@@ -49,4 +49,17 @@ public class SelectedJutsuHudBadgeTest {
         assertEquals(180, NarutoInGameGUI.clampMaxBadgeWidth(480));
         assertEquals(180, NarutoInGameGUI.clampMaxBadgeWidth(960));
     }
+
+    @Test
+    public void guiTickAndRenderAreSafeWhenMinecraftInstanceIsNull() {
+        NarutoInGameGUI inGameGui = new NarutoInGameGUI();
+        ChakraAndStaminaGUI barsGui = new ChakraAndStaminaGUI();
+
+        inGameGui.clientTickEvent(null);
+        inGameGui.renderGameOverlay(null);
+        inGameGui.renderSelectedJutsuHudBadge(null);
+
+        barsGui.tick();
+        barsGui.render(null);
+    }
 }

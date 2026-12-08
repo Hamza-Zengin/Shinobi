@@ -92,25 +92,30 @@ public class NarutoKeyHandler {
 
     private static boolean canDispatchWorldInput() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.player != null && mc.gui.screen() == null;
+        return mc != null && mc.level != null && mc.player != null && mc.gui != null && mc.gui.screen() == null;
     }
 
     private static void onJutsuWheelKey(boolean pressed) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return;
+        }
         if (pressed) {
             if (!canDispatchWorldInput()) {
                 return;
             }
             NinjaData data = mc.player.getData(NinjaCapabilityHandler.NINJA_DATA);
             JutsuWheelOverlay.open(data.getSelectedJutsuSlot());
-            mc.mouseHandler.releaseMouse();
+            if (mc.mouseHandler != null) {
+                mc.mouseHandler.releaseMouse();
+            }
         } else if (JutsuWheelOverlay.isOpen()) {
             int hovered = JutsuWheelOverlay.getHoveredSlot();
             JutsuWheelOverlay.close();
             if (mc.player != null && hovered >= 0) {
                 PacketHandler.sendToServer(ServerUpdateJutsuLoadoutPacket.selectSlot(hovered));
             }
-            if (mc.gui.screen() == null) {
+            if (mc.gui != null && mc.gui.screen() == null && mc.mouseHandler != null) {
                 mc.mouseHandler.grabMouse();
             }
         }
@@ -118,6 +123,9 @@ public class NarutoKeyHandler {
 
     private static void onUseJutsuKey(boolean pressed) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return;
+        }
         if (pressed) {
             if (!canDispatchWorldInput()) {
                 return;
@@ -154,6 +162,9 @@ public class NarutoKeyHandler {
 
     private static void onChakraChargeKey(boolean pressed) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return;
+        }
         Identifier id = NarutoAbilities.CHAKRA_CHARGE.getId();
         if (pressed) {
             if (!canDispatchWorldInput()) {
@@ -189,14 +200,18 @@ public class NarutoKeyHandler {
         if (!pressed || !canDispatchWorldInput()) {
             return;
         }
-        Minecraft.getInstance().gui.setScreen(new NinjaMenuScreen());
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.gui != null) {
+            mc.gui.setScreen(new NinjaMenuScreen());
+        }
     }
 
     private static void onDojutsuKey(boolean pressed) {
         if (!pressed || !canDispatchWorldInput()) {
             return;
         }
-        Player player = Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        Player player = mc != null ? mc.player : null;
         if (player == null) {
             return;
         }

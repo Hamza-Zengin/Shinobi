@@ -59,12 +59,12 @@ public class FirstPersonJutsuRenderer {
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null || player.isInvisible()) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.level == null || mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
             return;
         }
-
-        if (!Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+        LocalPlayer player = mc.player;
+        if (player == null || player.isInvisible()) {
             return;
         }
 

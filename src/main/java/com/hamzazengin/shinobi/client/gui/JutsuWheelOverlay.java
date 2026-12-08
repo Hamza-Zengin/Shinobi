@@ -85,7 +85,7 @@ public final class JutsuWheelOverlay {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.gui.screen() != null) {
+        if (mc == null || mc.level == null || mc.player == null || mc.gui == null || mc.gui.screen() != null) {
             close();
             return;
         }

@@ -29,8 +29,6 @@ public class ChakraAndStaminaGUI {
     private static final float SMOOTHING_RATE = 10.0F;
     private static final float MAX_DT_SECONDS = 0.10F;
 
-    private final Minecraft mc;
-
     private boolean shouldRender;
     private boolean initialized;
 
@@ -55,13 +53,13 @@ public class ChakraAndStaminaGUI {
     private int cachedMaxStaminaInt = Integer.MIN_VALUE;
     private String cachedStaminaLabel = "0/0";
 
-    public ChakraAndStaminaGUI(Minecraft mc) {
-        this.mc = mc;
+    public ChakraAndStaminaGUI() {
     }
 
     public void tick() {
-        Entity cameraEntity = this.mc.getCameraEntity();
-        if (!(cameraEntity instanceof Player player)) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.level == null || mc.player == null
+                || !(mc.getCameraEntity() instanceof Player player)) {
             this.shouldRender = false;
             this.initialized = false;
             return;
@@ -119,7 +117,9 @@ public class ChakraAndStaminaGUI {
     }
 
     public void render(GuiGraphicsExtractor guiGraphics) {
-        if (guiGraphics == null || !this.shouldRender || this.mc.gui.hud.isHidden() || barTypes.length == 0) {
+        Minecraft mc = Minecraft.getInstance();
+        if (guiGraphics == null || !this.shouldRender || mc == null || mc.level == null
+                || mc.gui == null || mc.gui.hud == null || mc.gui.hud.isHidden() || barTypes.length == 0) {
             return;
         }
 
@@ -179,9 +179,9 @@ public class ChakraAndStaminaGUI {
                     staminaFillPx, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT, staminaTint);
         }
 
-        if (NarutoConfig.showBarText && alphaByte >= 24) {
+        if (NarutoConfig.showBarText && alphaByte >= 24 && mc.font != null) {
             updateLabelCaches();
-            Font font = this.mc.font;
+            Font font = mc.font;
             int textY = screenHeight - 26;
             int textColor = ARGB.color(alphaByte, 255, 255, 255);
             int outlineColor = ARGB.color(alphaByte, 16, 16, 20);

@@ -123,7 +123,7 @@ public class FirstPersonWorldRenderer {
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (!mc.options.getCameraType().isFirstPerson()) {
+        if (mc == null || mc.level == null || mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
             return;
         }
 

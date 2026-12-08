@@ -20,10 +20,10 @@ public class ClientEffectHandler {
 
     public static void handleJutsuEffect(ClientJutsuEffectPacket msg) {
         Minecraft mc = Minecraft.getInstance();
-        ClientLevel level = mc.level;
-        if (level == null) {
+        if (mc == null || mc.level == null) {
             return;
         }
+        ClientLevel level = mc.level;
 
         RandomSource rand = level.getRandom();
         Vec3 pos = msg.position;
