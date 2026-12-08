@@ -390,96 +390,8 @@ def generate_projectile_texture(kind: str) -> Image.Image:
     return img
 
 
-# ---------------------------------------------------------------------------
-# 5. 14 3D WEAPON MATERIAL ATLASES (64x64 RGBA, 4-quadrant cel-shaded layout)
-#    Quadrants matched to scripts/gen_weapon_meshes.py:
-#      TL (0..31,  0..31): primary blade / body
-#      TR (32..63, 0..31): secondary edge / trim / paper tag / accent
-#      BL (0..31, 32..63): wrapped handle / grip
-#      BR (32..63,32..63): pommel / guard / emblem / special detail
-# ---------------------------------------------------------------------------
-WEAPON_PALETTES = {
-    "kunai":           ("#98a6b8", "#dce6f2", "#4e5868", "#e8e2d4", "#b8b0a0", "#262c38"),
-    "explosive_kunai": ("#8e9cb0", "#d4e0ee", "#485262", "#f0e4c4", "#b82830", "#242a36"),
-    "hiraishin_kunai": ("#a6b4c8", "#edf4fc", "#566276", "#f0d248", "#c89624", "#222836"),
-    "shuriken":        ("#7a8698", "#cfd8e6", "#38404e", "#b82c36", "#7a1a22", "#1e2430"),
-    "fuma_shuriken":   ("#687488", "#c4d0e0", "#2c3442", "#c8323c", "#841c24", "#1c202a"),
-    "senbon":          ("#c0ccd8", "#f4f8fc", "#6c788a", "#3a4456", "#222834", "#9aa8ba"),
-    "anbu_tanto":      ("#b8c4d4", "#eef4fc", "#5c687a", "#262a34", "#b82832", "#c8a244"),
-    "kusanagi_sword":  ("#c8d4e4", "#ffffff", "#6a788c", "#1e222c", "#343c4e", "#d8b048"),
-    "kubikiribocho":   ("#6c7684", "#b4c0d0", "#343b46", "#ded8ca", "#9e9688", "#242832"),
-    "samehada":        ("#2c4268", "#4e72a8", "#182640", "#e2dcc8", "#a8a08c", "#20304c"),
-    "gunbai_uchiwa":   ("#c6a066", "#e6c68e", "#826236", "#b82832", "#781820", "#242834"),
-    "bone_sword":      ("#e4dec8", "#faf6ea", "#a89e84", "#c8bea4", "#8a8068", "#5e5646"),
-    "smoke_bomb":      ("#3a4252", "#626e84", "#1c202a", "#9c8a6e", "#6e5e46", "#d84838"),
-    "flash_bomb":      ("#d8dce4", "#ffffff", "#8892a4", "#e8b838", "#b4841c", "#323846"),
-}
-
-
-def generate_weapon_atlas(name: str) -> Image.Image:
-    b_mid, b_hi, b_sh, g_mid, g_sh, p_mid = [rgba(c) for c in WEAPON_PALETTES[name]]
-    out = rgba("#141822")
-    img = Image.new("RGBA", (64, 64), b_mid)
-    d = ImageDraw.Draw(img)
-
-    # TL (0..31, 0..31): Primary blade / body cel-shaded gradient + diagonal sheen
-    d.rectangle([0, 0, 31, 31], fill=b_mid)
-    d.rectangle([0, 0, 31, 6], fill=b_hi)
-    d.rectangle([0, 24, 31, 31], fill=b_sh)
-    d.line([(2, 2), (29, 2)], fill=b_hi, width=2)
-    d.line([(4, 28), (28, 4)], fill=b_hi, width=2)
-    if name == "samehada":
-        # Shark-scale diamond pattern on Samehada blade
-        for sy in range(2, 30, 5):
-            for sx in range(2, 30, 5):
-                d.polygon([(sx, sy - 2), (sx + 2, sy), (sx, sy + 2), (sx - 2, sy)],
-                          fill=b_hi, outline=b_sh)
-    elif name == "gunbai_uchiwa":
-        # Stylized triple-tomoe / crest motif on Gunbai fan face
-        d.ellipse([6, 6, 25, 25], outline=g_mid, width=2)
-        for ang in (0, 120, 240):
-            rad = math.radians(ang)
-            tx = int(16 + math.cos(rad) * 6)
-            ty = int(16 + math.sin(rad) * 6)
-            d.ellipse([tx - 2, ty - 2, tx + 2, ty + 2], fill=g_mid)
-
-    # TR (32..63, 0..31): Secondary edge / trim / paper seal / accent
-    d.rectangle([32, 0, 63, 31], fill=b_hi)
-    d.rectangle([32, 20, 63, 31], fill=b_mid)
-    d.line([(32, 0), (63, 0)], fill=out)
-    if name == "explosive_kunai":
-        # Paper bomb parchment + crimson seal on TR quadrant
-        d.rectangle([32, 0, 63, 31], fill=g_mid)
-        d.rectangle([34, 2, 61, 29], outline=g_sh, width=2)
-        d.line([(44, 6), (52, 6)], fill=out, width=2)
-        d.line([(42, 14), (54, 14)], fill=out, width=2)
-        d.line([(48, 6), (48, 25)], fill=out, width=2)
-    elif name == "hiraishin_kunai":
-        # Golden seal calligraphy band on TR quadrant
-        d.rectangle([32, 0, 63, 31], fill=g_mid)
-        for yy in (6, 14, 22):
-            d.line([(36, yy), (59, yy)], fill=out, width=2)
-        d.line([(48, 4), (48, 27)], fill=out, width=2)
-    elif name in ("gunbai_uchiwa", "anbu_tanto", "kusanagi_sword", "flash_bomb"):
-        d.rectangle([32, 0, 63, 31], fill=g_mid)
-        d.rectangle([32, 0, 63, 6], fill=b_hi)
-        d.rectangle([32, 24, 63, 31], fill=g_sh)
-
-    # BL (0..31, 32..63): Wrapped handle / tsuka-ito criss-cross pattern
-    d.rectangle([0, 32, 31, 63], fill=g_mid)
-    for k in range(-32, 32, 6):
-        d.line([(max(0, k), 32), (min(31, k + 31), 63)], fill=g_sh, width=2)
-        d.line([(max(0, k), 63), (min(31, k + 31), 32)], fill=g_sh, width=2)
-    d.rectangle([0, 32, 31, 63], outline=out, width=1)
-
-    # BR (32..63, 32..63): Pommel / guard / hardware metal
-    d.rectangle([32, 32, 63, 63], fill=p_mid)
-    d.rectangle([32, 32, 63, 38], fill=b_hi)
-    d.rectangle([32, 56, 63, 63], fill=out)
-    d.rectangle([36, 40, 59, 52], outline=b_sh, width=1)
-
-    # Upscale 2x with NEAREST to 128x128 so pixel-art edges stay razor sharp and satisfy >=128px test
-    return img.resize((128, 128), Image.Resampling.NEAREST)
+# 5. 3D weapon *_3d.png textures are author-created assets preserved under
+#    textures/item/weapons/ and are intentionally not generated here.
 
 
 # ---------------------------------------------------------------------------
@@ -627,12 +539,6 @@ def main() -> None:
     proj_dir = TEX_ROOT / "entity/projectiles"
     for kind in ("kunai", "explosive_kunai", "senbon"):
         save_clean_png(generate_projectile_texture(kind), proj_dir / f"{kind}.png")
-        count += 1
-
-    # 5. 14 3D Weapon atlases
-    wp_dir = TEX_ROOT / "item/weapons"
-    for wname in sorted(WEAPON_PALETTES.keys()):
-        save_clean_png(generate_weapon_atlas(wname), wp_dir / f"{wname}_3d.png")
         count += 1
 
     # 6. 2 Brand images
