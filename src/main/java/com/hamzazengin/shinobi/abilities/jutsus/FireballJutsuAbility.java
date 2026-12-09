@@ -53,7 +53,7 @@ public class FireballJutsuAbility extends Ability implements Ability.Cooldown {
 
     public static int getScaledLifeSpan(int mastery) {
         double progress = Ability.getMasteryProgress(mastery);
-        return 70 + (int) Math.round(25.0D * progress);
+        return 80 + (int) Math.round(10.0D * progress);
     }
 
     @Override
@@ -63,7 +63,7 @@ public class FireballJutsuAbility extends Ability implements Ability.Cooldown {
         }
         int mastery = ninjaData != null ? ninjaData.getAbilityMastery(this) : 0;
         double speedMult = getScaledSpeedMult(mastery);
-        int extraLife = Math.max(0, getScaledLifeSpan(mastery) - 70);
+        int extraLife = Math.max(0, getScaledLifeSpan(mastery) - 80);
 
         Vec3 look = player.getLookAngle();
         FireballJutsuEntity fireball = new FireballJutsuEntity(player, look.x, look.y, look.z);

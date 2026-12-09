@@ -4,46 +4,18 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 3,
-        "max": 5
+        "min": 2,
+        "max": 4
       },
       "entries": [
         {
           "type": "minecraft:item",
-          "weight": 5,
-          "name": "shinobi:sand_jonin_vest"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 2,
-          "name": "shinobi:kazekage_hat"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 8,
+          "weight": 10,
           "name": "shinobi:headband_sand"
         },
         {
           "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:sealed_ammo_scroll"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 6,
-          "name": "shinobi:fuma_shuriken",
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 2
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 10,
+          "weight": 12,
           "name": "shinobi:military_rations_pill",
           "modifier": {
             "type": "minecraft:set_count",
@@ -63,9 +35,51 @@
             "count": {
               "type": "minecraft:uniform",
               "min": 2,
-              "max": 5
+              "max": 4
             }
           }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 7,
+          "name": "shinobi:fuma_shuriken",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:sealed_ammo_scroll"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:sand_jonin_vest"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:blank_jutsu_scroll"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.015
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:kazekage_hat"
         }
       ]
     }

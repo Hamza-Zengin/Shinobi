@@ -1,6 +1,6 @@
 {
   "type": "shinobi:add_naruto_loot",
-  "chance": 0.03,
+  "chance": 0.025,
   "item": "shinobi:scroll_chidori_stream",
   "target_loot_tables": [
     "minecraft:chests/simple_dungeon",

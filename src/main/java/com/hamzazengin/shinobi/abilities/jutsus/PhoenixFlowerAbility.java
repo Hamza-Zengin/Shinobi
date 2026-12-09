@@ -59,11 +59,13 @@ public class PhoenixFlowerAbility extends Ability implements Ability.Cooldown {
     @Override
     public void performServer(Player player, INinjaData ninjaData, int ticksActive) {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
+        double progress = Ability.getMasteryProgress(mastery);
         final float perBallDamage = this.getDamage(ninjaData);
-        final double speed = 1.45D * (1.0D + 0.25D * Ability.getMasteryProgress(mastery));
+        final double speed = 0.85D * (1.0D + 0.20D * progress);
+        final int lifeSpan = 50 + (int) Math.round(5.0D * progress);
         float[] offsets = getMasteryTier(mastery) >= 4 ? MASTER_YAW_OFFSETS : YAW_OFFSETS;
         for (float yawDeg : offsets) {
-            spawnMiniFireball(player, yawDeg, perBallDamage, speed);
+            spawnMiniFireball(player, yawDeg, perBallDamage, speed, lifeSpan);
         }
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 NarutoSounds.FIREBALL_CAST.get(), SoundSource.PLAYERS, 0.85f, 1.35f);
@@ -71,14 +73,14 @@ public class PhoenixFlowerAbility extends Ability implements Ability.Cooldown {
                 SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 0.55f, 1.3f);
     }
 
-    private static void spawnMiniFireball(Player player, float yawOffsetDeg, float perBallDamage, double speed) {
+    private static void spawnMiniFireball(Player player, float yawOffsetDeg, float perBallDamage, double speed, int lifeSpan) {
         if (player == null || !player.isAlive() || player.level().isClientSide()) {
             return;
         }
         Vec3 dir = computeRotatedDirection(player.getLookAngle(), yawOffsetDeg);
         Vec3 vel = dir.scale(speed);
         FireballJutsuEntity miniFireball = new FireballJutsuEntity(player, vel.x, vel.y, vel.z);
-        miniFireball.setPhoenixMini(perBallDamage);
+        miniFireball.setPhoenixMini(perBallDamage, vel, lifeSpan);
         Vec3 spawnPos = player.getEyePosition().add(dir.scale(SPAWN_DISTANCE)).subtract(0.0D, 0.12D, 0.0D);
         miniFireball.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
         player.level().addFreshEntity(miniFireball);

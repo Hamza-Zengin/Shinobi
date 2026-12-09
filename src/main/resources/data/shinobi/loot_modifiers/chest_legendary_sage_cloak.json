@@ -1,0 +1,13 @@
+{
+  "type": "shinobi:add_naruto_loot",
+  "chance": 0.006,
+  "item": "shinobi:sage_cloak",
+  "target_loot_tables": [
+    "minecraft:chests/end_city_treasure",
+    "minecraft:chests/ancient_city",
+    "minecraft:chests/bastion_treasure",
+    "minecraft:chests/stronghold_library",
+    "minecraft:chests/stronghold_corridor",
+    "minecraft:chests/nether_bridge"
+  ]
+}

@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
  */
 public class FireballJutsuModel extends Model<EntityRenderState> {
 
-    private static final int CORONA_SEGMENTS = 12;
+    private static final int CORONA_SEGMENTS = 16;
 
     private final ModelPart innerCore;
     private final ModelPart outerSphere;
@@ -37,19 +37,21 @@ public class FireballJutsuModel extends Model<EntityRenderState> {
         root.addOrReplaceChild("inner_core",
                 CubeListBuilder.create()
                         .texOffs(0, 0)
-                        .addBox(-4.5F, -4.5F, -4.5F, 9.0F, 9.0F, 9.0F, CubeDeformation.NONE),
+                        .addBox(-6.5F, -6.5F, -6.5F, 13.0F, 13.0F, 13.0F, CubeDeformation.NONE)
+                        .texOffs(52, 0)
+                        .addBox(-7.5F, -5.0F, -5.0F, 15.0F, 10.0F, 10.0F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("outer_sphere",
                 CubeListBuilder.create()
-                        .texOffs(0, 20)
-                        .addBox(-6.5F, -6.5F, -6.5F, 13.0F, 13.0F, 13.0F, CubeDeformation.NONE)
-                        .texOffs(52, 20)
-                        .addBox(-7.2F, -5.0F, -5.0F, 14.4F, 10.0F, 10.0F, CubeDeformation.NONE)
-                        .texOffs(0, 48)
-                        .addBox(-5.0F, -7.2F, -5.0F, 10.0F, 14.4F, 10.0F, CubeDeformation.NONE)
-                        .texOffs(42, 48)
-                        .addBox(-5.0F, -5.0F, -7.2F, 10.0F, 10.0F, 14.4F, CubeDeformation.NONE),
+                        .texOffs(0, 26)
+                        .addBox(-9.5F, -9.5F, -9.5F, 19.0F, 19.0F, 19.0F, CubeDeformation.NONE)
+                        .texOffs(56, 26)
+                        .addBox(-10.8F, -7.2F, -7.2F, 21.6F, 14.4F, 14.4F, CubeDeformation.NONE)
+                        .texOffs(0, 64)
+                        .addBox(-7.2F, -10.8F, -7.2F, 14.4F, 21.6F, 14.4F, CubeDeformation.NONE)
+                        .texOffs(56, 64)
+                        .addBox(-7.2F, -7.2F, -10.8F, 14.4F, 14.4F, 21.6F, CubeDeformation.NONE),
                 PartPose.ZERO);
 
         PartDefinition corona = root.addOrReplaceChild("flame_corona", CubeListBuilder.create(), PartPose.ZERO);
@@ -62,15 +64,16 @@ public class FireballJutsuModel extends Model<EntityRenderState> {
 
     private static void addCoronaRing(PartDefinition parent, String prefix, float rotX, float rotY, float rotZ) {
         PartDefinition ring = parent.addOrReplaceChild(prefix, CubeListBuilder.create(), PartPose.rotation(rotX, rotY, rotZ));
-        float radius = 8.4F;
+        float radius = 12.2F;
         for (int i = 0; i < CORONA_SEGMENTS; i++) {
             double angle = (Math.PI * 2.0D * i) / CORONA_SEGMENTS;
             float cx = (float) (Math.cos(angle) * radius);
             float cy = (float) (Math.sin(angle) * radius);
+            float tongueHeight = (i % 2 == 0) ? 6.0F : 4.6F;
             ring.addOrReplaceChild(prefix + "_seg_" + i,
                     CubeListBuilder.create()
-                            .texOffs(0, 76)
-                            .addBox(-1.4F, -2.2F, -1.0F, 2.8F, 4.4F, 2.0F, CubeDeformation.NONE),
+                            .texOffs(0, 96)
+                            .addBox(-1.8F, -tongueHeight * 0.5F, -1.3F, 3.6F, tongueHeight, 2.6F, CubeDeformation.NONE),
                     PartPose.offsetAndRotation(cx, cy, 0.0F, 0.0F, 0.0F, (float) angle));
         }
     }
@@ -82,13 +85,13 @@ public class FireballJutsuModel extends Model<EntityRenderState> {
     }
 
     public void setAnimationAngles(float ageInTicks) {
-        this.innerCore.yRot = ageInTicks * 0.22F;
-        this.innerCore.xRot = ageInTicks * 0.14F;
+        this.innerCore.yRot = ageInTicks * 0.24F;
+        this.innerCore.xRot = ageInTicks * 0.16F;
 
-        this.outerSphere.yRot = -ageInTicks * 0.15F;
-        this.outerSphere.zRot = ageInTicks * 0.11F;
+        this.outerSphere.yRot = -ageInTicks * 0.16F;
+        this.outerSphere.zRot = ageInTicks * 0.12F;
 
-        this.flameCorona.yRot = ageInTicks * 0.30F;
-        this.flameCorona.xRot = -ageInTicks * 0.18F;
+        this.flameCorona.yRot = ageInTicks * 0.32F;
+        this.flameCorona.xRot = -ageInTicks * 0.20F;
     }
 }

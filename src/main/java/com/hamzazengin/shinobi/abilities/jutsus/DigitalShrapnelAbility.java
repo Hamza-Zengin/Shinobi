@@ -96,8 +96,8 @@ public class DigitalShrapnelAbility extends Ability implements Ability.Cooldown 
         serverLevel.sendParticles(BONE_PARTICLE, muzzle.x, muzzle.y, muzzle.z, 8, 0.18, 0.18, 0.18, 0.04,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
-        double speed = 1.85D;
-        int maxLife = Math.max(18, (int) Math.ceil(maxRange / speed) + 8);
+        double speed = 1.25D;
+        int maxLife = Math.max(16, (int) Math.ceil(maxRange / speed) + 2);
         for (int b = 0; b < 5; b++) {
             Vec3 dir = look.add(right.scale(yawOffsets[b])).add(up.scale(pitchOffsets[b])).normalize();
             Vec3 spawnPos = eyePos.add(dir.scale(0.75D));

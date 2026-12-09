@@ -50,11 +50,12 @@ import java.util.List;
  */
 public class FireballJutsuEntity extends AbstractHurtingProjectile implements JutsuProjectile {
 
-    public static final float INITIAL_SCALE = 0.25F;
-    public static final float GROW_SCALE = 0.75F;
-    public static final float GROW_TIME = 12.0F;
-    public static final float ENTITY_SIZE = 1.5F;
+    public static final float INITIAL_SCALE = 0.35F;
+    public static final float GROW_SCALE = 0.65F;
+    public static final float GROW_TIME = 10.0F;
+    public static final float ENTITY_SIZE = 2.4F;
     public static final float PHOENIX_MINI_SIZE_MULT = 0.36F;
+    public static final double BASE_SPEED = 0.55D;
 
     private static final EntityDataAccessor<Boolean> DATA_IMPACTED =
             SynchedEntityData.defineId(FireballJutsuEntity.class, EntityDataSerializers.BOOLEAN);
@@ -64,7 +65,7 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
             SynchedEntityData.defineId(FireballJutsuEntity.class, EntityDataSerializers.BOOLEAN);
 
     public int time;
-    public int lifeSpan = 70;
+    public int lifeSpan = 80;
     public float explosionPower = 1.0F;
 
     private int jutsuPower = 60;
@@ -89,15 +90,15 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
                 xVel, yVel, zVel, shooter.level());
         Vec3 look = shooter.getLookAngle();
         this.setPos(
-                shooter.getX() + look.x * 0.7D,
-                shooter.getEyeY() - 0.15D + look.y * 0.7D,
-                shooter.getZ() + look.z * 0.7D
+                shooter.getX() + look.x * 0.9D,
+                shooter.getEyeY() - 0.15D + look.y * 0.9D,
+                shooter.getZ() + look.z * 0.9D
         );
         this.setOwner(shooter);
         this.setRot(shooter.getYRot(), shooter.getXRot());
         Vec3 dir = new Vec3(xVel, yVel, zVel);
         if (dir.lengthSqr() > 1.0E-6D) {
-            this.setDeltaMovement(dir.normalize().scale(0.85D));
+            this.setDeltaMovement(dir.normalize().scale(BASE_SPEED));
         }
     }
 
@@ -133,8 +134,16 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
         this.entityData.set(DATA_PHOENIX_MINI, true);
         this.phoenixMiniDamage = Math.max(1.0F, damage);
         this.jutsuPower = 25;
-        this.lifeSpan = 65;
+        this.lifeSpan = 50;
         this.refreshDimensions();
+    }
+
+    public void setPhoenixMini(float damage, Vec3 velocity, int lifeSpanTicks) {
+        setPhoenixMini(damage);
+        if (velocity != null && velocity.lengthSqr() > 1.0E-6D) {
+            this.setDeltaMovement(velocity);
+        }
+        this.lifeSpan = Math.max(10, lifeSpanTicks);
     }
 
     @Override
@@ -299,10 +308,17 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
 
             this.setPos(end);
             this.updateRotation();
+            double spread = isPhoenixMini() ? 0.22D : 0.65D;
             serverLevel.sendParticles(ParticleTypes.FLAME,
                     this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(),
-                    isPhoenixMini() ? 2 : 4, 0.2D, 0.2D, 0.2D, 0.02D,
+                    isPhoenixMini() ? 2 : 8, spread, spread, spread, 0.03D,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            if (!isPhoenixMini() && this.time % 2 == 0) {
+                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
+                        this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(),
+                        2, spread * 0.8D, spread * 0.8D, spread * 0.8D, 0.015D,
+                        net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            }
         } else {
             this.setPos(this.position().add(this.getDeltaMovement()));
         }

@@ -32,15 +32,16 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
     private static final RenderType CORE_RENDER_TYPE = RenderTypes.entityTranslucent(FIREBALL_TEX);
     private static final RenderType HALO_RENDER_TYPE = RenderTypes.eyes(FIREBALL_TEX);
 
-    private static final float STANDARD_BASE_SCALE = 1.65F;
-    private static final float MINI_BASE_SCALE = 0.525F;
-    private static final float BASE_ALPHA = 0.92F;
+    private static final float STANDARD_BASE_SCALE = 2.55F;
+    private static final float MINI_BASE_SCALE = 0.72F;
+    private static final float BASE_ALPHA = 0.94F;
     private static final float MIN_IMPACT_ALPHA = 0.15F;
 
     public static class FireballRenderState extends EntityRenderState {
         public float scale = STANDARD_BASE_SCALE;
         public float alpha = BASE_ALPHA;
         public boolean isMini;
+        public boolean impacted;
     }
 
     public FireballJutsuRenderer(EntityRendererProvider.Context context) {
@@ -62,16 +63,17 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
         super.extractRenderState(entity, state, partialTicks);
         boolean mini = entity.isPhoenixMini();
         state.isMini = mini;
+        state.impacted = entity.isImpacted();
 
         float baseScale = mini ? MINI_BASE_SCALE : STANDARD_BASE_SCALE;
         float growthProgress = Mth.clamp((entity.time + partialTicks) / FireballJutsuEntity.GROW_TIME, 0.0F, 1.0F);
         float scale = baseScale * (FireballJutsuEntity.INITIAL_SCALE + FireballJutsuEntity.GROW_SCALE * growthProgress);
         float alpha = BASE_ALPHA;
 
-        if (entity.isImpacted()) {
+        if (state.impacted) {
             float impactAge = Math.max(0.0F, entity.getImpactTicks() + partialTicks);
             float impactProgress = Mth.clamp(impactAge / 10.0F, 0.0F, 1.0F);
-            scale *= (1.0F + impactProgress * 0.55F);
+            scale *= (1.0F + impactProgress * 0.75F);
             alpha = Math.max(MIN_IMPACT_ALPHA, Mth.lerp(impactProgress, BASE_ALPHA, MIN_IMPACT_ALPHA));
         }
 
@@ -86,32 +88,62 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
         float age = state.ageInTicks;
         float scale = state.scale;
         float alpha = state.alpha;
+        float pulse = 1.0F + 0.055F * Mth.sin(age * 0.65F);
+        float inversePulse = 1.0F - 0.045F * Mth.sin(age * 0.65F);
 
         poseStack.pushPose();
         try {
-            poseStack.translate(0.0D, scale * 0.35D, 0.0D);
+            poseStack.translate(0.0D, scale * 0.44D, 0.0D);
 
-            // Inner glowing fireball core
+            // 1. White-hot inner plasma core
             poseStack.pushPose();
-            poseStack.scale(scale, scale, scale);
-            poseStack.rotateDegrees(Axis.YP, age * 12.0F);
-            poseStack.rotateDegrees(Axis.XP, age * 7.5F);
-            submitNodeCollector.submitCustomGeometry(poseStack, CORE_RENDER_TYPE, (pose, consumer) ->
-                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                            1.0F, 1.0F, 1.0F, alpha));
-            poseStack.popPose();
-
-            // Counter-rotating 1.18x emissive halo
-            poseStack.pushPose();
-            float haloScale = scale * 1.18F;
-            poseStack.scale(haloScale, haloScale, haloScale);
-            poseStack.rotateDegrees(Axis.YP, -age * 16.0F);
-            poseStack.rotateDegrees(Axis.ZP, age * 10.0F);
-            float haloAlpha = Math.max(0.10F, alpha * 0.52F);
+            float innerScale = scale * 0.72F * inversePulse;
+            poseStack.scale(innerScale, innerScale, innerScale);
+            poseStack.rotateDegrees(Axis.YP, age * 19.0F);
+            poseStack.rotateDegrees(Axis.XP, -age * 13.0F);
+            float innerAlpha = Math.max(0.18F, alpha * 0.85F);
             submitNodeCollector.submitCustomGeometry(poseStack, HALO_RENDER_TYPE, (pose, consumer) ->
                     mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                            1.0F, 0.55F, 0.15F, haloAlpha));
+                            1.0F, 0.94F, 0.68F, innerAlpha));
             poseStack.popPose();
+
+            // 2. Main organic fireball sphere
+            poseStack.pushPose();
+            float bodyScale = scale * pulse;
+            poseStack.scale(bodyScale, bodyScale, bodyScale);
+            poseStack.rotateDegrees(Axis.YP, age * 11.0F);
+            poseStack.rotateDegrees(Axis.XP, age * 7.0F);
+            submitNodeCollector.submitCustomGeometry(poseStack, CORE_RENDER_TYPE, (pose, consumer) ->
+                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                            1.0F, 0.96F, 0.88F, alpha));
+            poseStack.popPose();
+
+            // 3. Counter-rotating orange-red emissive flame shell
+            poseStack.pushPose();
+            float shellScale = scale * 1.16F * pulse;
+            poseStack.scale(shellScale, shellScale, shellScale);
+            poseStack.rotateDegrees(Axis.YP, -age * 15.5F);
+            poseStack.rotateDegrees(Axis.ZP, age * 9.5F);
+            float shellAlpha = Math.max(0.12F, alpha * 0.56F);
+            submitNodeCollector.submitCustomGeometry(poseStack, HALO_RENDER_TYPE, (pose, consumer) ->
+                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                            1.0F, 0.52F, 0.12F, shellAlpha));
+            poseStack.popPose();
+
+            // 4. Outer swirling crimson flame corona (Great Fireball or impact expansion)
+            if (!state.isMini || state.impacted) {
+                poseStack.pushPose();
+                float coronaScale = scale * 1.34F * inversePulse;
+                poseStack.scale(coronaScale, coronaScale, coronaScale);
+                poseStack.rotateDegrees(Axis.YP, age * 8.5F);
+                poseStack.rotateDegrees(Axis.XP, -age * 11.5F);
+                poseStack.rotateDegrees(Axis.ZP, -age * 6.0F);
+                float coronaAlpha = Math.max(0.08F, alpha * 0.28F);
+                submitNodeCollector.submitCustomGeometry(poseStack, HALO_RENDER_TYPE, (pose, consumer) ->
+                        mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                                0.96F, 0.24F, 0.05F, coronaAlpha));
+                poseStack.popPose();
+            }
         } finally {
             poseStack.popPose();
         }

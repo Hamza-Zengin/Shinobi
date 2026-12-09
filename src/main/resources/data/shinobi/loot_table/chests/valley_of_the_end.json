@@ -4,19 +4,27 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 3,
-        "max": 5
+        "min": 2,
+        "max": 4
       },
       "entries": [
         {
           "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:warring_states_armor"
+          "weight": 12,
+          "name": "shinobi:chakra_metal",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 6
+            }
+          }
         },
         {
           "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:kusanagi_sword"
+          "weight": 8,
+          "name": "shinobi:blank_jutsu_scroll"
         },
         {
           "type": "minecraft:item",
@@ -35,19 +43,61 @@
         },
         {
           "type": "minecraft:item",
-          "weight": 6,
-          "name": "shinobi:blank_jutsu_scroll"
+          "weight": 5,
+          "name": "shinobi:anbu_tanto"
         },
         {
           "type": "minecraft:item",
-          "weight": 12,
-          "name": "shinobi:chakra_metal",
+          "weight": 8,
+          "name": "shinobi:military_rations_pill",
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
-              "min": 3,
-              "max": 6
+              "min": 2,
+              "max": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.025
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_leggings"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_boots"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:kusanagi_sword"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:hiraishin_kunai",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
             }
           }
         }

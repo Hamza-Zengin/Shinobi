@@ -530,13 +530,13 @@ class HouseBuilder:
         self.set(head_x, y, head_z, bname, {"facing": facing, "part": "head"})
         self.set(head_x + dx, y, head_z + dz, bname, {"facing": facing, "part": "foot"})
 
-    def chest(self, x: int, y: int, z: int, facing: str = "south"):
+    def chest(self, x: int, y: int, z: int, facing: str = "south", loot_table: str = "shinobi:chests/village_house"):
         self.set(
             x, y, z, "minecraft:chest",
             {"facing": facing, "type": "single", "waterlogged": "false"},
             Compound({
                 "id": String("minecraft:chest"),
-                "LootTable": String(f"shinobi:chests/{self.village}_village"),
+                "LootTable": String(loot_table),
             }),
         )
 
@@ -640,8 +640,12 @@ class HouseBuilder:
         assert jig and jig[0] == "minecraft:jigsaw" and jig[1].get("orientation") == "south_up", (
             f"{self.filename}: missing entry jigsaw at [8,2,16]"
         )
-        # Check chest & villager
-        assert any(bname == "minecraft:chest" for (bname, _, _) in self.grid.values()), f"{self.filename}: missing chest"
+        # Validate any chest uses low-tier village_house loot table (ordinary houses may omit chests)
+        for (bname, _, bnbt) in self.grid.values():
+            if bname == "minecraft:chest":
+                assert bnbt and str(bnbt.get("LootTable", "")) == "shinobi:chests/village_house", (
+                    f"{self.filename}: house chest must use shinobi:chests/village_house"
+                )
         assert len(self.entities) == 1, f"{self.filename}: expected 1 villager entity"
         vx, vy, vz = (int(v) for v in self.entities[0]["blockPos"])
         assert (vx, vy, vz) not in self.grid and (vx, vy + 1, vz) not in self.grid, (
@@ -921,7 +925,7 @@ def gen_konoha_courtyard():
     b.set(11, 2, 3, "minecraft:bookshelf")
     b.set(12, 2, 3, "minecraft:bookshelf")
     b.weapon_rack(13, 2, 3, facing="south")
-    b.chest(3, 2, 3, facing="south")
+    b.set(3, 2, 3, "minecraft:bookshelf")
     # West tea room
     b.set(3, 2, 9, "minecraft:oak_slab", {"type": "top"})
     b.bonsai(3, 3, 9, facing="east")
@@ -1100,7 +1104,7 @@ def gen_suna_bazaar():
     b.set(10, 2, 3, "minecraft:bookshelf")
     b.set(11, 2, 3, "minecraft:bookshelf")
     b.weapon_rack(12, 2, 3, facing="south")
-    b.chest(8, 2, 3, facing="south")
+    b.set(8, 2, 3, "minecraft:barrel", {"facing": "up", "open": "false"})
     b.stone_lantern(4, 2, 8, facing="east")
     b.set(12, 2, 8, "minecraft:cut_sandstone")
     b.bonsai(12, 3, 8, facing="west")
@@ -1267,7 +1271,7 @@ def gen_kiri_teahouse():
     b.set(5, 2, 3, "minecraft:barrel", {"facing": "up"})
     b.set(6, 2, 3, "minecraft:crafting_table")
     b.bed(12, 2, 3, "blue", facing="north")
-    b.chest(10, 2, 3, facing="south")
+    b.set(10, 2, 3, "minecraft:barrel", {"facing": "up", "open": "false"})
     b.set(4, 2, 8, "minecraft:bookshelf")
     b.set(12, 2, 8, "minecraft:spruce_slab", {"type": "top"})
     b.bonsai(12, 3, 8, facing="west")
@@ -1410,7 +1414,7 @@ def gen_kumo_veranda():
     b.set(6, 2, 3, "minecraft:bookshelf")
     b.set(7, 2, 3, "minecraft:crafting_table")
     b.set(9, 2, 3, "minecraft:barrel", {"facing": "up"})
-    b.chest(11, 2, 3, facing="south")
+    b.set(11, 2, 3, "minecraft:bookshelf")
     b.stone_lantern(12, 2, 7, facing="west")
     b.set(4, 2, 7, "minecraft:quartz_slab", {"type": "top"})
     b.bonsai(4, 3, 7, facing="east")
@@ -1557,7 +1561,7 @@ def gen_iwa_terrace():
     b.set(6, 2, 3, "minecraft:crafting_table")
     b.set(7, 2, 3, "minecraft:barrel", {"facing": "up"})
     b.set(9, 2, 3, "minecraft:bookshelf")
-    b.chest(10, 2, 3, facing="south")
+    b.set(10, 2, 3, "minecraft:barrel", {"facing": "up", "open": "false"})
     b.weapon_rack(4, 2, 9, facing="east")
     b.shoji_ns(6, 2, 7)
     b.shoji_ns(6, 3, 7)

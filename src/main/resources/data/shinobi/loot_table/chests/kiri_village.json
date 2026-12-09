@@ -4,44 +4,14 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 3,
-        "max": 5
+        "min": 2,
+        "max": 4
       },
       "entries": [
         {
           "type": "minecraft:item",
-          "weight": 5,
-          "name": "shinobi:mist_jonin_vest"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 2,
-          "name": "shinobi:mizukage_hat"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 8,
+          "weight": 10,
           "name": "shinobi:headband_mist"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 2,
-          "name": "shinobi:kubikiribocho"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 2,
-          "name": "shinobi:samehada"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:mist_anbu_mask"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 6,
-          "name": "shinobi:scroll_water_dragon"
         },
         {
           "type": "minecraft:item",
@@ -52,9 +22,56 @@
             "count": {
               "type": "minecraft:uniform",
               "min": 2,
-              "max": 5
+              "max": 4
             }
           }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 10,
+          "name": "shinobi:senbon",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "shinobi:mist_anbu_mask"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:mist_jonin_vest"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:scroll_water_dragon"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 5,
+          "name": "shinobi:blank_jutsu_scroll"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.015
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:mizukage_hat"
         }
       ]
     }

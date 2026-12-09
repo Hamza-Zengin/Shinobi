@@ -5,28 +5,33 @@
       "rolls": {
         "type": "minecraft:uniform",
         "min": 3,
-        "max": 5
+        "max": 4
       },
       "entries": [
         {
           "type": "minecraft:item",
-          "weight": 6,
+          "weight": 7,
           "name": "shinobi:chunin_vest"
         },
         {
           "type": "minecraft:item",
-          "weight": 3,
+          "weight": 4,
           "name": "shinobi:anbu_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "shinobi:anbu_leggings"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 4,
+          "name": "shinobi:anbu_boots"
         },
         {
           "type": "minecraft:item",
           "weight": 6,
           "name": "shinobi:scroll_shadow_clone"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:scroll_eight_gates"
         },
         {
           "type": "minecraft:item",
@@ -64,6 +69,38 @@
               "type": "minecraft:uniform",
               "min": 2,
               "max": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.035
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:scroll_eight_gates"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:kusanagi_sword"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:hiraishin_kunai",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
             }
           }
         }
