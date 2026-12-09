@@ -85,10 +85,12 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
         this.discard();
     }
 
+    public static final double BASE_SPEED = 0.90D;
+
     public RasenshurikenEntity(EntityType<RasenshurikenEntity> entityConstructor, Level level) {
         super(entityConstructor, level);
         this.time = 0;
-        this.accelerationPower = 0.32D;
+        this.accelerationPower = 0.0D;
     }
 
     @Override
@@ -100,7 +102,7 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
 
     public RasenshurikenEntity(EntityType<? extends AbstractHurtingProjectile> type, double x, double y, double z, double xVel, double yVel, double zVel, Level level) {
         super(type, x, y, z, new Vec3(xVel, yVel, zVel), level);
-        this.accelerationPower = 0.32D;
+        this.accelerationPower = 0.0D;
     }
 
     public RasenshurikenEntity(LivingEntity shooter, double xVel, double yVel, double zVel) {
@@ -109,12 +111,17 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
         this.setPos(shooter.getX() + look.x * 0.65D, (shooter.getEyeY() - 0.1D) + look.y * 0.65D, shooter.getZ() + look.z * 0.65D);
         this.setOwner(shooter);
         this.setRot(shooter.getYRot(), shooter.getXRot());
-        this.accelerationPower = 0.32D;
+        this.accelerationPower = 0.0D;
         Vec3 dir = new Vec3(xVel, yVel, zVel);
         if (dir.lengthSqr() > 1.0E-6D) {
-            this.setDeltaMovement(dir.normalize().scale(0.95D * dir.length()));
+            this.setDeltaMovement(dir.normalize().scale(BASE_SPEED * dir.length()));
             this.needsSync = true;
         }
+    }
+
+    @Override
+    protected float getInertia() {
+        return 1.0F;
     }
 
     @Override

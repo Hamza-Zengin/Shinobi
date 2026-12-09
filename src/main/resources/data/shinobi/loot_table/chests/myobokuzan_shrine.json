@@ -10,18 +10,13 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:sage_cloak"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:scroll_rasenshuriken"
+          "weight": 8,
+          "name": "shinobi:scroll_rasengan"
         },
         {
           "type": "minecraft:item",
           "weight": 6,
-          "name": "shinobi:scroll_rasengan"
+          "name": "shinobi:summoning_contract_scroll"
         },
         {
           "type": "minecraft:item",
@@ -53,6 +48,30 @@
               "max": 6
             }
           }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.05
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:sage_cloak"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:scroll_rasenshuriken"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:clan_rebirth_scroll"
         }
       ]
     }

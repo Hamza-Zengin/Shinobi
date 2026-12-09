@@ -5,12 +5,27 @@
       "rolls": 1,
       "condition": {
         "type": "minecraft:random_chance",
-        "chance": 0.35
+        "chance": 0.25
       },
       "entries": [
         {
           "type": "minecraft:item",
+          "weight": 1,
           "name": "shinobi:sage_cloak"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.08
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:scroll_rasenshuriken"
         }
       ]
     },
@@ -19,6 +34,7 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "weight": 1,
           "name": "shinobi:blank_jutsu_scroll"
         }
       ]
@@ -28,6 +44,7 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "weight": 1,
           "name": "minecraft:emerald",
           "modifier": {
             "type": "minecraft:set_count",

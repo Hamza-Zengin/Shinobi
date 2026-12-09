@@ -5,7 +5,7 @@
       "rolls": {
         "type": "minecraft:uniform",
         "min": 3,
-        "max": 5
+        "max": 4
       },
       "entries": [
         {
@@ -16,26 +16,16 @@
         {
           "type": "minecraft:item",
           "weight": 6,
-          "name": "shinobi:scroll_kirin"
+          "name": "shinobi:scroll_chidori_stream"
         },
         {
           "type": "minecraft:item",
           "weight": 5,
-          "name": "shinobi:kusanagi_sword"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 4,
-          "name": "shinobi:warring_states_armor"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 4,
           "name": "shinobi:anbu_tanto"
         },
         {
           "type": "minecraft:item",
-          "weight": 5,
+          "weight": 6,
           "name": "shinobi:blank_jutsu_scroll"
         },
         {
@@ -46,8 +36,8 @@
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
-              "min": 2,
-              "max": 5
+              "min": 3,
+              "max": 6
             }
           }
         },
@@ -63,6 +53,45 @@
               "max": 10
             }
           }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.04
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_leggings"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_boots"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:gunbai_uchiwa"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:kusanagi_sword"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:scroll_kirin"
         }
       ]
     }

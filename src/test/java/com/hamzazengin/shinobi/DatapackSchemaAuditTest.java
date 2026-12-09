@@ -291,7 +291,7 @@ public class DatapackSchemaAuditTest {
                     .sorted()
                     .toList();
         }
-        Assertions.assertEquals(17, modifierFiles.size(), "Expected 17 Global Loot Modifier JSON files!");
+        Assertions.assertEquals(28, modifierFiles.size(), "Expected 28 Global Loot Modifier JSON files!");
 
         for (Path modifierFile : modifierFiles) {
             JsonObject modObj = JsonParser.parseString(Files.readString(modifierFile)).getAsJsonObject();

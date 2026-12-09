@@ -95,7 +95,7 @@ public class NarutoEntities {
     // --- Jutsu Projectiles & Area Constructs (9) ---
     public static final DeferredHolder<EntityType<?>, EntityType<FireballJutsuEntity>> FIREBALL_JUTSU =
             register("fireball_jutsu", FireballJutsuEntity::new, MobCategory.MISC,
-                    b -> b.sized(1.5F, 1.5F).clientTrackingRange(10).updateInterval(4));
+                    b -> b.sized(2.4F, 2.4F).clientTrackingRange(10).updateInterval(4));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RasenshurikenEntity>> RASENSHURIKEN =
             register("rasenshuriken", RasenshurikenEntity::new, MobCategory.MISC,

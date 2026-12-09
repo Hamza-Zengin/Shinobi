@@ -84,7 +84,7 @@ public class VacuumSpheresAbility extends Ability implements Ability.Cooldown {
         sphere.setXRot(player.getXRot());
         sphere.setDamage(damage);
         sphere.setMaxLife(maxLife);
-        sphere.setDeltaMovement(look.scale(1.95D * Math.min(1.25D, powerMult)));
+        sphere.setDeltaMovement(look.scale(1.20D * Math.min(1.21D, powerMult)));
         serverLevel.addFreshEntity(sphere);
 
         serverLevel.sendParticles(ParticleTypes.CLOUD, spawnPos.x, spawnPos.y, spawnPos.z,

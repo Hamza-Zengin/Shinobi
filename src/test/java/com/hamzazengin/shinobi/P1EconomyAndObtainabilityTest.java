@@ -120,6 +120,39 @@ public class P1EconomyAndObtainabilityTest {
         Assertions.assertEquals("shinobi:scroll_chidori_stream", chidoriStreamObj.get("item").getAsString());
         Assertions.assertEquals("shinobi:add_naruto_loot", chidoriStreamObj.get("type").getAsString());
         Assertions.assertFalse(chidoriStreamObj.has("conditions"));
+
+        // Verify all ultra-rare legendary weapon, armor, and scroll GLMs decode cleanly with <= 0.015 chance
+        List<String> legendaryGlms = List.of(
+                "chest_legendary_clan_rebirth_scroll",
+                "chest_legendary_kusanagi_sword",
+                "chest_legendary_samehada",
+                "chest_legendary_kubikiribocho",
+                "chest_legendary_gunbai_uchiwa",
+                "chest_legendary_hiraishin_kunai",
+                "chest_legendary_sage_cloak",
+                "chest_legendary_akatsuki_cloak",
+                "chest_legendary_warring_states_armor",
+                "chest_legendary_warring_states_leggings",
+                "chest_legendary_warring_states_boots"
+        );
+        for (String name : legendaryGlms) {
+            Path glmPath = modifiersDir.resolve(name + ".json");
+            Assertions.assertTrue(Files.isRegularFile(glmPath), "Missing legendary GLM: " + name);
+            JsonObject modObj = JsonParser.parseString(Files.readString(glmPath)).getAsJsonObject();
+            Assertions.assertTrue(modObj.get("chance").getAsFloat() <= 0.015F,
+                    name + " must remain ultra-rare (<= 1.5%)");
+            DataResult<AddNarutoLootModifier> res = AddNarutoLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modObj);
+            Assertions.assertTrue(res.result().isPresent(),
+                    "Failed to decode " + name + ": " + res.error().map(DataResult.Error::message).orElse(""));
+        }
+
+        // Verify village_house chest loot table exists and uses <= 50% random_chance
+        Path villageHouseLoot = DATA_DIR.resolve("loot_table/chests/village_house.json");
+        Assertions.assertTrue(Files.isRegularFile(villageHouseLoot), "Missing village_house.json chest loot table");
+        JsonObject vhObj = JsonParser.parseString(Files.readString(villageHouseLoot)).getAsJsonObject();
+        JsonObject vhPool = vhObj.getAsJsonArray("pools").get(0).getAsJsonObject();
+        Assertions.assertTrue(vhPool.getAsJsonObject("condition").get("chance").getAsFloat() <= 0.50F,
+                "village_house.json must have <= 50% spawn chance");
     }
 
     @Test

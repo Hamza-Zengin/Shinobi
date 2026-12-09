@@ -1,6 +1,6 @@
 {
   "type": "shinobi:add_naruto_loot",
-  "chance": 0.04,
+  "chance": 0.03,
   "item": "shinobi:scroll_stone_spikes",
   "target_loot_tables": [
     "minecraft:chests/simple_dungeon",

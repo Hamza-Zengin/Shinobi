@@ -84,9 +84,9 @@ public class ProjectilePhysicsTest {
         FireballJutsuAbility ability = new FireballJutsuAbility();
         assertEquals(ChakraElement.FIRE, ability.getChakraElement());
 
-        // Mastery 0 -> base speed 1.0, base lifespan 70
+        // Mastery 0 -> base speed 1.0, base lifespan 80
         assertEquals(1.0D, FireballJutsuAbility.getScaledSpeedMult(0), 1.0E-5D);
-        assertEquals(70, FireballJutsuAbility.getScaledLifeSpan(0));
+        assertEquals(80, FireballJutsuAbility.getScaledLifeSpan(0));
 
         // Higher mastery -> faster speed and longer lifespan
         double midSpeed = FireballJutsuAbility.getScaledSpeedMult(350);
@@ -97,8 +97,13 @@ public class ProjectilePhysicsTest {
         assertTrue(midSpeed > 1.0D && maxSpeed >= midSpeed,
                 "Speed multiplier must scale upward with mastery");
         assertEquals(1.25D, maxSpeed, 1.0E-5D);
-        assertTrue(midLife > 70 && maxLife >= midLife,
+        assertTrue(midLife > 80 && maxLife >= midLife,
                 "LifeSpan must scale upward with mastery");
-        assertEquals(95, maxLife);
+        assertEquals(90, maxLife);
+
+        // Enlarged Fireball hitbox and rebalanced base speeds
+        assertEquals(2.4F, FireballJutsuEntity.ENTITY_SIZE, 1.0E-5F);
+        assertEquals(0.55D, FireballJutsuEntity.BASE_SPEED, 1.0E-5D);
+        assertEquals(0.90D, RasenshurikenEntity.BASE_SPEED, 1.0E-5D);
     }
 }

@@ -1,6 +1,6 @@
 {
   "type": "shinobi:add_naruto_loot",
-  "chance": 0.05,
+  "chance": 0.04,
   "item": "shinobi:scroll_shadow_clone",
   "target_loot_tables": [
     "minecraft:chests/simple_dungeon",

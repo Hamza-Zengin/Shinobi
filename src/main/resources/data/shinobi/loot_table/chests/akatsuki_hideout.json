@@ -4,8 +4,8 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 3,
-        "max": 6
+        "min": 2,
+        "max": 4
       },
       "entries": [
         {
@@ -16,7 +16,7 @@
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
-              "min": 2,
+              "min": 3,
               "max": 6
             }
           }
@@ -50,21 +50,6 @@
         {
           "type": "minecraft:item",
           "weight": 5,
-          "name": "shinobi:akatsuki_cloak"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 3,
-          "name": "shinobi:samehada"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 3,
-          "name": "shinobi:warring_states_armor"
-        },
-        {
-          "type": "minecraft:item",
-          "weight": 5,
           "name": "shinobi:scroll_stone_spikes"
         },
         {
@@ -74,7 +59,7 @@
         },
         {
           "type": "minecraft:item",
-          "weight": 6,
+          "weight": 7,
           "name": "shinobi:blank_jutsu_scroll"
         },
         {
@@ -89,6 +74,45 @@
               "max": 7
             }
           }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.035
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 3,
+          "name": "shinobi:akatsuki_cloak"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:samehada"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:kubikiribocho"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:clan_rebirth_scroll"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:scroll_kirin"
         }
       ]
     }

@@ -5,13 +5,23 @@
       "rolls": 1,
       "condition": {
         "type": "minecraft:random_chance",
-        "chance": 0.4
+        "chance": 0.25
       },
       "entries": [
         {
           "type": "minecraft:item",
-          "weight": 3,
+          "weight": 2,
           "name": "shinobi:warring_states_armor"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_leggings"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 2,
+          "name": "shinobi:warring_states_boots"
         },
         {
           "type": "minecraft:item",
@@ -25,7 +35,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "weight": 3,
+          "weight": 4,
           "name": "shinobi:blank_jutsu_scroll"
         },
         {
@@ -45,6 +55,7 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "weight": 1,
           "name": "shinobi:chakra_metal",
           "modifier": {
             "type": "minecraft:set_count",
@@ -62,6 +73,7 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "weight": 1,
           "name": "minecraft:emerald",
           "modifier": {
             "type": "minecraft:set_count",
