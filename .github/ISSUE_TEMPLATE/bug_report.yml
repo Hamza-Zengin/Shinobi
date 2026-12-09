@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a crash or incorrect behavior / Hata bildir
+labels: [bug]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Shinobi, Minecraft, NeoForge versions
+      placeholder: "Shinobi 1.0.0 / MC 26.3 / NeoForge 26.3.0.83"
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: What happened?}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to reproduce}
+    validations: {required: true}
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / crash report
+      description: Paste latest.log or a pastebin link
+      render: text

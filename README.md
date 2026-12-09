@@ -2,6 +2,8 @@
 
 ![Shinobi Banner](docs/banner.png)
 
+[![Build](https://github.com/Hamza-Zengin/Shinobi/actions/workflows/gradle.yml/badge.svg)](https://github.com/Hamza-Zengin/Shinobi/actions/workflows/gradle.yml) [![License: MIT](https://img.shields.io/github/license/Hamza-Zengin/Shinobi)](LICENSE) [![Release](https://img.shields.io/github/v/release/Hamza-Zengin/Shinobi?include_prereleases)](https://github.com/Hamza-Zengin/Shinobi/releases) ![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.83%2B-orange) ![Java 25](https://img.shields.io/badge/Java-25-blue)
+
 [Türkçe README](README.tr.md) | [Changelog](CHANGELOG.md) | [Gameplay Guide (TR)](docs/guide/README.md) | [Jutsu Balance](docs/JUTSU_BALANCE.md)
 
 **Shinobi** is a standalone, clean-room Minecraft **26.3 NeoForge** modification featuring data-driven jutsus, ninja clan bloodlines, 3D shinobi weapons, tactical armors, custom worldgen villages & landmarks, missions, and chakra progression.
@@ -33,6 +35,10 @@
 ```
 
 The playable JAR is generated in `build/libs/shinobi-<version>.jar`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md). Report bugs via [Issues](https://github.com/Hamza-Zengin/Shinobi/issues/new/choose).
 
 ## License
 
