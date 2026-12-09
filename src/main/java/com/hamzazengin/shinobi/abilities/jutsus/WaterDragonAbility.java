@@ -79,15 +79,20 @@ public class WaterDragonAbility extends Ability implements Ability.Cooldown {
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 1.6F, 0.9F);
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        float powerMult = getPowerMultiplier(mastery);
         float dragonDamage = this.getDamage(ninjaData);
+        double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                1.275D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU);
+        int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                48.0D, speed, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU,
+                0.99D);
 
         WaterBulletEntity dragon = new WaterBulletEntity(serverLevel, player);
         dragon.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
         dragon.setDragon(true);
         dragon.setDamage(dragonDamage);
-        dragon.setMaxLife(Ability.getScaledDurationTicks(75, mastery, 0.27D));
-        dragon.setDeltaMovement(look.scale(0.85D * Math.min(1.25D, powerMult)));
+        dragon.setMaxLife(maxLife);
+        dragon.setDeltaMovement(look.scale(speed));
         dragon.alignRotationToMovement();
         serverLevel.addFreshEntity(dragon);
 

@@ -55,7 +55,10 @@ public class WindBreakerAbility extends Ability implements Ability.Cooldown {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float powerMult = getPowerMultiplier(mastery);
         float damage = this.getDamage(ninjaData);
-        int maxRange = 16 + (int) Math.round(6.0D * Ability.getMasteryProgress(mastery));
+        int maxRange = (int) Math.round(com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                16.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD));
+        double funnelSpeed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                1.35D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD);
 
         Vec3 look = player.getLookAngle();
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 2.0f, 0.7f);
@@ -76,7 +79,7 @@ public class WindBreakerAbility extends Ability implements Ability.Cooldown {
                         com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity.TYPE_WIND_SHOCKWAVE,
                         22, player.getYRot());
         windFunnel.setCasterUUID(player.getUUID());
-        windFunnel.setDeltaMovement(look.scale(0.90D * Math.min(1.3D, powerMult)));
+        windFunnel.setDeltaMovement(look.scale(funnelSpeed));
         serverLevel.addFreshEntity(windFunnel);
 
         for (int i = 1; i <= maxRange; i++) {

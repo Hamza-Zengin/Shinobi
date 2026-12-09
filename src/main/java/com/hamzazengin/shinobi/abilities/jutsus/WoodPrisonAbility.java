@@ -52,8 +52,8 @@ public class WoodPrisonAbility extends Ability implements Ability.Cooldown {
     }
 
     public static double getScaledRange(int mastery) {
-        double progress = Math.min(1.0D, Math.max(0, mastery) / 700.0D);
-        return 20.0D + (4.0D * progress);
+        return com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                20.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD);
     }
 
     @Override

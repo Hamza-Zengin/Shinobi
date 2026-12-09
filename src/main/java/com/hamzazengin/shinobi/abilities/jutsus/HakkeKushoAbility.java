@@ -68,8 +68,9 @@ public class HakkeKushoAbility extends Ability implements Ability.Cooldown {
     }
 
     public static int getScaledRange(boolean byakuganOn, int mastery) {
-        int base = byakuganOn ? 26 : 22;
-        return base + (int) Math.round(4.0D * Ability.getMasteryProgress(mastery));
+        double base = byakuganOn ? 26.0D : 22.0D;
+        return (int) Math.round(com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                base, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD));
     }
 
     @Override

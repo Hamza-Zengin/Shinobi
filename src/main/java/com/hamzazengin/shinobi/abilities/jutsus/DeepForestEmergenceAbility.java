@@ -92,7 +92,8 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float damage = this.getDamage(ninjaData);
         int rootDuration = Ability.getScaledDurationTicks(100, mastery, 0.50D);
-        int waveLength = 12 + (int) Math.round(4.0D * Ability.getMasteryProgress(mastery));
+        int waveLength = (int) Math.round(com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                12.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD));
 
         Vec3 look = player.getLookAngle();
         Vec3 forward = new Vec3(look.x, 0.0D, look.z);
@@ -105,7 +106,7 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
         serverLevel.playSound(null, player.blockPosition(), NarutoSounds.WOOD_EMERGE.get(), SoundSource.PLAYERS, 1.5f, 0.9f);
         PacketHandler.sendToTrackingAndSelf(new ClientCameraShakePacket(0.75f, 14, player.position(), 22.0f), player);
 
-        double[] forestOffsets = {4.0D, 8.0D, 12.0D};
+        double[] forestOffsets = {4.0D, 8.0D, 12.0D, 16.0D};
         for (int idx = 0; idx < forestOffsets.length; idx++) {
             double dist = forestOffsets[idx];
             if (dist > waveLength) break;

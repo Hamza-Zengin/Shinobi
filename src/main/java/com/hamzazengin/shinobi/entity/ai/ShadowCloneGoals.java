@@ -250,8 +250,8 @@ public final class ShadowCloneGoals {
                 Vec3 spawnPos = this.clone.getEyePosition().add(dir.scale(1.3));
                 bullet.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
                 bullet.setDamage(10.0F * CLONE_JUTSU_DAMAGE_MULTIPLIER);
-                bullet.setMaxLife(40);
-                bullet.setDeltaMovement(dir.scale(0.75D));
+                bullet.setMaxLife(28);
+                bullet.setDeltaMovement(dir.scale(1.125D));
                 bullet.alignRotationToMovement();
                 serverLevel.addFreshEntity(bullet);
             } else if ("wind_breaker".equals(path)) {

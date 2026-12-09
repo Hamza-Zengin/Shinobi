@@ -79,7 +79,8 @@ public class ShadowStrangleAbility extends Ability implements Ability.Cooldown {
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        double range = 8.0D + 4.0D * Ability.getMasteryProgress(mastery);
+        double range = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                8.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD);
         float baseDamage = this.getDamage(ninjaData);
         int effectDuration = Ability.getScaledDurationTicks(80, mastery, 0.50D);
 

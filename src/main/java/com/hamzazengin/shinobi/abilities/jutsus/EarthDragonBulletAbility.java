@@ -65,8 +65,13 @@ public class EarthDragonBulletAbility extends Ability implements Ability.Cooldow
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 1.4F, 0.8F);
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        float powerMult = getPowerMultiplier(mastery);
         float damage = this.getDamage(ninjaData);
+        double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                1.275D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE);
+        int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                42.0D, speed, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE,
+                0.99D);
 
         EarthBulletEntity bullet = new EarthBulletEntity(serverLevel, player);
         Vec3 spawnPos = player.getEyePosition().add(look.scale(1.3D));
@@ -74,8 +79,8 @@ public class EarthDragonBulletAbility extends Ability implements Ability.Cooldow
         bullet.setYRot(player.getYRot());
         bullet.setXRot(player.getXRot());
         bullet.setDamage(damage);
-        bullet.setMaxLife(Ability.getScaledDurationTicks(70, mastery, 0.22D));
-        bullet.setDeltaMovement(look.scale(0.85D * Math.min(1.30D, powerMult)));
+        bullet.setMaxLife(maxLife);
+        bullet.setDeltaMovement(look.scale(speed));
         serverLevel.addFreshEntity(bullet);
 
         serverLevel.sendParticles(Particles.COBBLESTONE, spawnPos.x, spawnPos.y, spawnPos.z, 18, 0.35D, 0.35D, 0.35D, 0.1D,

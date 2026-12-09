@@ -93,6 +93,11 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
         return tryConsume(player, ninjaData, chakraCost, staminaCost, 45);
     }
 
+    public static double getScaledRange(int mastery) {
+        return com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                36.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU);
+    }
+
     @Override
     public void performServer(Player player, INinjaData ninjaData, int ticksActive) {
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
@@ -100,7 +105,8 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
         // Summoning sound at caster position: crackling thunder from the sky
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 2.0f, 0.85f);
 
-        double maxRange = 36.0D;
+        int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
+        double maxRange = getScaledRange(mastery);
         Vec3 eyePos = player.getEyePosition();
         Vec3 lookDir = player.getViewVector(1.0F);
         Vec3 endPos = eyePos.add(lookDir.scale(maxRange));
@@ -203,8 +209,6 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
                     2, 0.05, 0.1, 0.05, 0.04,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
-
-        int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
 
         DamageSource kirinDamage = JutsuCombatHelper.lightningDamage(serverLevel, kirinDragon, player);
 

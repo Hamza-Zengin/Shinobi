@@ -59,10 +59,13 @@ public class PhoenixFlowerAbility extends Ability implements Ability.Cooldown {
     @Override
     public void performServer(Player player, INinjaData ninjaData, int ticksActive) {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        double progress = Ability.getMasteryProgress(mastery);
         final float perBallDamage = this.getDamage(ninjaData);
-        final double speed = 0.85D * (1.0D + 0.20D * progress);
-        final int lifeSpan = 50 + (int) Math.round(5.0D * progress);
+        final double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                1.275D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE);
+        final int lifeSpan = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                38.0D, speed, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE,
+                1.0D);
         float[] offsets = getMasteryTier(mastery) >= 4 ? MASTER_YAW_OFFSETS : YAW_OFFSETS;
         for (float yawDeg : offsets) {
             spawnMiniFireball(player, yawDeg, perBallDamage, speed, lifeSpan);
