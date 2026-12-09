@@ -91,4 +91,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/shinobi-*.jar --generate-notes
+          gh release create "$GITHUB_REF_NAME" dist/shinobi-*.jar --repo "$GITHUB_REPOSITORY" --title "Shinobi ${GITHUB_REF_NAME#v}" --generate-notes
