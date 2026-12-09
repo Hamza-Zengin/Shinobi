@@ -1,13 +1,13 @@
 modLoader="javafml"
 loaderVersion="${loader_version_range}"
-issueTrackerURL="https://github.com/Hamza-Zengin/shinobi/issues"
+issueTrackerURL="https://github.com/Shiin-0/Shinobi/issues"
 license="${mod_license}"
 
 [[mods]]
     modId="${mod_id}"
     version="${mod_version}"
     displayName="${mod_name}"
-    displayURL="https://github.com/Hamza-Zengin/shinobi"
+    displayURL="https://github.com/Shiin-0/Shinobi"
     authors="${mod_authors}"
     logoFile="shinobi_logo.png"
     description='''

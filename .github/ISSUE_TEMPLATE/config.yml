@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Gameplay guide (TR)
+    url: https://github.com/Shiin-0/Shinobi/blob/main/docs/guide/README.md
+    about: Check the guide and FAQ first.

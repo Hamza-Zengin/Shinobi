@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest a jutsu, item, clan or improvement / Öneri
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: Idea}
+    validations: {required: true}
+  - type: textarea
+    id: why
+    attributes: {label: Why would it fit Shinobi?}

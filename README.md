@@ -2,6 +2,8 @@
 
 ![Shinobi Banner](docs/banner.png)
 
+[![Build](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml/badge.svg)](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml) [![License: MIT](https://img.shields.io/github/license/Shiin-0/Shinobi)](LICENSE) [![Release](https://img.shields.io/github/v/release/Shiin-0/Shinobi?include_prereleases)](https://github.com/Shiin-0/Shinobi/releases) ![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.83%2B-orange) ![Java 25](https://img.shields.io/badge/Java-25-blue)
+
 [Türkçe README](README.tr.md) | [Changelog](CHANGELOG.md) | [Gameplay Guide (TR)](docs/guide/README.md) | [Jutsu Balance](docs/JUTSU_BALANCE.md)
 
 **Shinobi** is a standalone, clean-room Minecraft **26.3 NeoForge** modification featuring data-driven jutsus, ninja clan bloodlines, 3D shinobi weapons, tactical armors, custom worldgen villages & landmarks, missions, and chakra progression.
@@ -23,7 +25,7 @@
 ## Installation
 
 1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.3.
-2. Download `shinobi-1.0.0.jar` from [Releases](https://github.com/Hamza-Zengin/shinobi/releases).
+2. Download `shinobi-1.0.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
 3. Place the JAR file in your `.minecraft/mods/` folder and launch the game.
 
 ## Building from Source
@@ -33,6 +35,10 @@
 ```
 
 The playable JAR is generated in `build/libs/shinobi-<version>.jar`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md). Report bugs via [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose).
 
 ## License
 
