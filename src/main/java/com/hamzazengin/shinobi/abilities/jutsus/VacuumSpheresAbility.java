@@ -54,22 +54,25 @@ public class VacuumSpheresAbility extends Ability implements Ability.Cooldown {
         if (!(player.level() instanceof ServerLevel)) return;
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        float powerMult = getPowerMultiplier(mastery);
         float damagePerSphere = this.getDamage(ninjaData);
+        double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                1.80D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE);
+        int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                44.0D, speed, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE,
+                0.99D);
 
-        int maxLife = Ability.getScaledDurationTicks(50, mastery, 0.30D);
-
-        fireSphere(player, damagePerSphere, powerMult, maxLife);
+        fireSphere(player, damagePerSphere, speed, maxLife);
         if (ninjaData != null) {
-            ninjaData.scheduleDelayedTickEvent(p -> fireSphere(p, damagePerSphere, powerMult, maxLife), 4);
-            ninjaData.scheduleDelayedTickEvent(p -> fireSphere(p, damagePerSphere, powerMult, maxLife), 8);
+            ninjaData.scheduleDelayedTickEvent(p -> fireSphere(p, damagePerSphere, speed, maxLife), 4);
+            ninjaData.scheduleDelayedTickEvent(p -> fireSphere(p, damagePerSphere, speed, maxLife), 8);
             if (getMasteryTier(mastery) >= 5) {
-                ninjaData.scheduleDelayedTickEvent(p -> fireSphere(p, damagePerSphere, powerMult, maxLife), 12);
+                ninjaData.scheduleDelayedTickEvent(p -> fireSphere(p, damagePerSphere, speed, maxLife), 12);
             }
         }
     }
 
-    private static void fireSphere(Player player, float damage, float powerMult, int maxLife) {
+    private static void fireSphere(Player player, float damage, double speed, int maxLife) {
         if (player == null || !player.isAlive() || !(player.level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -84,7 +87,7 @@ public class VacuumSpheresAbility extends Ability implements Ability.Cooldown {
         sphere.setXRot(player.getXRot());
         sphere.setDamage(damage);
         sphere.setMaxLife(maxLife);
-        sphere.setDeltaMovement(look.scale(1.20D * Math.min(1.21D, powerMult)));
+        sphere.setDeltaMovement(look.scale(speed));
         serverLevel.addFreshEntity(sphere);
 
         serverLevel.sendParticles(ParticleTypes.CLOUD, spawnPos.x, spawnPos.y, spawnPos.z,

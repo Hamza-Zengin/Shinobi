@@ -106,10 +106,10 @@ public final class NinjaJutsuProfile {
                 .handSealWindupTicks(10)
                 .kawarimi(true, 180, 5.0D, 80, 0);
         switch (key) {
-            case "suna" -> b.vacuumSpheres(true, 95, 30, 5.5F, 42, 1.15D);
-            case "kiri" -> b.waterBullet(true, 95, 30, 9.5F, 48, 0.82D);
-            case "kumo" -> b.chidoriSpark(true, 100, 10.5F).vacuumSpheres(true, 120, 30, 5.0F, 40, 1.12D);
-            case "iwa" -> b.earthBullet(true, 100, 30, 10.5F, 52, 0.82D).mudWall(true, 180, 100, 40.0F);
+            case "suna" -> b.vacuumSpheres(true, 95, 30, 5.5F, 28, 1.725D);
+            case "kiri" -> b.waterBullet(true, 95, 30, 9.5F, 34, 1.23D);
+            case "kumo" -> b.chidoriSpark(true, 100, 10.5F).vacuumSpheres(true, 120, 30, 5.0F, 27, 1.68D);
+            case "iwa" -> b.earthBullet(true, 100, 30, 10.5F, 36, 1.23D).mudWall(true, 180, 100, 40.0F);
             default -> b.fireball(true, 100, 30);
         }
         return b.build();
@@ -126,9 +126,9 @@ public final class NinjaJutsuProfile {
                 .globalCooldownTicks(30)
                 .handSealWindupTicks(8)
                 .fireball(true, 65, 25)
-                .waterBullet(true, 65, 25, 12.0F, 48, 0.84D)
-                .earthBullet(true, 75, 25, 13.0F, 54, 0.85D)
-                .vacuumSpheres(true, 75, 25, 6.0F, 42, 1.20D)
+                .waterBullet(true, 65, 25, 12.0F, 34, 1.26D)
+                .earthBullet(true, 75, 25, 13.0F, 38, 1.275D)
+                .vacuumSpheres(true, 75, 25, 6.0F, 28, 1.80D)
                 .kawarimi(true, 140, 5.5D, 60, 1)
                 .mudWall(true, 160, 120, 45.0F)
                 .build();
@@ -146,9 +146,9 @@ public final class NinjaJutsuProfile {
                 .globalCooldownTicks(28)
                 .handSealWindupTicks(7)
                 .fireball(true, 55, 20)
-                .waterBullet(false, 90, 25, 11.0F, 46, 0.80D)
-                .earthBullet(false, 95, 25, 12.0F, 50, 0.82D)
-                .vacuumSpheres(false, 95, 25, 5.5F, 40, 1.15D)
+                .waterBullet(false, 90, 25, 11.0F, 32, 1.20D)
+                .earthBullet(false, 95, 25, 12.0F, 34, 1.23D)
+                .vacuumSpheres(false, 95, 25, 5.5F, 27, 1.725D)
                 .chidoriSpark(true, 80, 11.5F)
                 .kawarimi(true, 125, 6.0D, 70, 1)
                 .mudWall(false, 180, 120, 45.0F)
@@ -167,9 +167,9 @@ public final class NinjaJutsuProfile {
                 .globalCooldownTicks(32)
                 .handSealWindupTicks(9)
                 .fireball(false, 90, 25)
-                .waterBullet(true, 55, 20, 13.0F, 52, 0.88D)
-                .earthBullet(false, 90, 25, 12.0F, 52, 0.85D)
-                .vacuumSpheres(false, 90, 25, 5.5F, 40, 1.15D)
+                .waterBullet(true, 55, 20, 13.0F, 36, 1.32D)
+                .earthBullet(false, 90, 25, 12.0F, 36, 1.275D)
+                .vacuumSpheres(false, 90, 25, 5.5F, 27, 1.725D)
                 .kawarimi(true, 150, 5.0D, 60, 0)
                 .mudWall(true, 130, 140, 55.0F)
                 .build();
@@ -187,9 +187,9 @@ public final class NinjaJutsuProfile {
                 .globalCooldownTicks(26)
                 .handSealWindupTicks(8)
                 .fireball(false, 90, 25)
-                .waterBullet(false, 90, 25, 11.0F, 48, 0.84D)
-                .earthBullet(true, 60, 20, 13.5F, 58, 0.90D)
-                .vacuumSpheres(true, 60, 20, 6.5F, 44, 1.25D)
+                .waterBullet(false, 90, 25, 11.0F, 34, 1.26D)
+                .earthBullet(true, 60, 20, 13.5F, 40, 1.35D)
+                .vacuumSpheres(true, 60, 20, 6.5F, 30, 1.875D)
                 .kawarimi(true, 130, 6.0D, 75, 1)
                 .mudWall(true, 170, 110, 40.0F)
                 .build();
@@ -207,7 +207,7 @@ public final class NinjaJutsuProfile {
                 .globalCooldownTicks(28)
                 .handSealWindupTicks(8)
                 .fireball(true, 65, 20)
-                .vacuumSpheres(true, 70, 20, 6.0F, 42, 1.20D)
+                .vacuumSpheres(true, 70, 20, 6.0F, 28, 1.80D)
                 .chidoriSpark(true, 85, 11.0F)
                 .kawarimi(true, 130, 5.5D, 70, 1)
                 .mudWall(true, 150, 120, 45.0F)
@@ -226,9 +226,9 @@ public final class NinjaJutsuProfile {
                 .globalCooldownTicks(55)
                 .handSealWindupTicks(14)
                 .fireball(false, 120, 30)
-                .waterBullet(true, 115, 35, 8.0F, 45, 0.78D)
-                .earthBullet(false, 130, 35, 9.0F, 48, 0.80D)
-                .vacuumSpheres(false, 130, 35, 4.5F, 38, 1.10D)
+                .waterBullet(true, 115, 35, 8.0F, 32, 1.17D)
+                .earthBullet(false, 130, 35, 9.0F, 34, 1.20D)
+                .vacuumSpheres(false, 130, 35, 4.5F, 26, 1.65D)
                 .kawarimi(true, 200, 4.5D, 80, 0)
                 .mudWall(false, 200, 100, 35.0F)
                 .build();
@@ -309,22 +309,22 @@ public final class NinjaJutsuProfile {
         private int waterBulletCooldownTicks = 100;
         private int waterBulletCooldownJitter = 30;
         private float waterBulletDamage = 10.0F;
-        private int waterBulletMaxLife = 45;
-        private double waterBulletSpeed = 0.80D;
+        private int waterBulletMaxLife = 32;
+        private double waterBulletSpeed = 1.20D;
 
         private boolean earthBulletEnabled = false;
         private int earthBulletCooldownTicks = 110;
         private int earthBulletCooldownJitter = 30;
         private float earthBulletDamage = 11.0F;
-        private int earthBulletMaxLife = 50;
-        private double earthBulletSpeed = 0.82D;
+        private int earthBulletMaxLife = 34;
+        private double earthBulletSpeed = 1.23D;
 
         private boolean vacuumSpheresEnabled = false;
         private int vacuumSpheresCooldownTicks = 110;
         private int vacuumSpheresCooldownJitter = 30;
         private float vacuumSpheresDamage = 5.5F;
-        private int vacuumSpheresMaxLife = 42;
-        private double vacuumSpheresSpeed = 1.15D;
+        private int vacuumSpheresMaxLife = 28;
+        private double vacuumSpheresSpeed = 1.725D;
 
         private boolean chidoriSparkEnabled = false;
         private int chidoriSparkCooldownTicks = 100;

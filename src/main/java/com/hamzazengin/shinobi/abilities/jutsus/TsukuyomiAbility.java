@@ -89,7 +89,8 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
 
         Vec3 eyePos = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        double range = 20.0D;
+        double range = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                20.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU);
 
         AABB searchBox = player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.5D);
         List<LivingEntity> candidates = serverLevel.getEntitiesOfClass(LivingEntity.class, searchBox,

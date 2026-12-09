@@ -81,11 +81,15 @@ public class RasenshurikenAbility extends Ability implements Ability.Cooldown {
                 net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        double progress = Ability.getMasteryProgress(mastery);
-        Vec3 shootVel = look.scale(1.0D + 0.24D * progress);
+        double speedMult = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getSpeedMultiplier(
+                mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU);
+        Vec3 shootVel = look.scale(speedMult);
 
         RasenshurikenEntity projectile = new RasenshurikenEntity(player, shootVel.x, shootVel.y, shootVel.z);
-        projectile.lifeSpan = 80 + (int) Math.round(15.0D * progress);
+        projectile.lifeSpan = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                64.0D, RasenshurikenEntity.BASE_SPEED * speedMult, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU,
+                1.0D);
         serverLevel.addFreshEntity(projectile);
     }
 }

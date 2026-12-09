@@ -52,7 +52,7 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
             net.minecraft.network.syncher.SynchedEntityData.defineId(RasenshurikenEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
 
     public int time;
-    public int lifeSpan = 80;
+    public int lifeSpan = 48;
     private int jutsuPower = 80;
 
     @Override
@@ -85,7 +85,7 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
         this.discard();
     }
 
-    public static final double BASE_SPEED = 0.90D;
+    public static final double BASE_SPEED = 1.35D;
 
     public RasenshurikenEntity(EntityType<RasenshurikenEntity> entityConstructor, Level level) {
         super(entityConstructor, level);

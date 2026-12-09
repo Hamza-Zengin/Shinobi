@@ -55,7 +55,7 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
     public static final float GROW_TIME = 10.0F;
     public static final float ENTITY_SIZE = 2.4F;
     public static final float PHOENIX_MINI_SIZE_MULT = 0.36F;
-    public static final double BASE_SPEED = 0.55D;
+    public static final double BASE_SPEED = 0.825D;
 
     private static final EntityDataAccessor<Boolean> DATA_IMPACTED =
             SynchedEntityData.defineId(FireballJutsuEntity.class, EntityDataSerializers.BOOLEAN);
@@ -65,7 +65,7 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
             SynchedEntityData.defineId(FireballJutsuEntity.class, EntityDataSerializers.BOOLEAN);
 
     public int time;
-    public int lifeSpan = 80;
+    public int lifeSpan = 54;
     public float explosionPower = 1.0F;
 
     private int jutsuPower = 60;

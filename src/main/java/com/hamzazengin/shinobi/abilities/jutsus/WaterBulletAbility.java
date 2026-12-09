@@ -53,16 +53,21 @@ public class WaterBulletAbility extends Ability implements Ability.Cooldown {
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5f, 1.0f);
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        float powerMult = getPowerMultiplier(mastery);
         float bulletDamage = this.getDamage(ninjaData);
+        double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                1.125D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE);
+        int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                36.0D, speed, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE,
+                0.99D);
 
         // Spawn physical WaterBulletEntity projectile
         WaterBulletEntity waterBullet = new WaterBulletEntity(serverLevel, player);
         Vec3 spawnPos = player.getEyePosition().add(look.scale(1.3));
         waterBullet.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
         waterBullet.setDamage(bulletDamage);
-        waterBullet.setMaxLife(Ability.getScaledDurationTicks(50, mastery, 0.30D));
-        waterBullet.setDeltaMovement(look.scale(0.75D * Math.min(1.30D, powerMult)));
+        waterBullet.setMaxLife(maxLife);
+        waterBullet.setDeltaMovement(look.scale(speed));
         waterBullet.alignRotationToMovement();
         serverLevel.addFreshEntity(waterBullet);
 

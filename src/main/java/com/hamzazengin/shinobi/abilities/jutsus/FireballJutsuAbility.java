@@ -41,19 +41,24 @@ public class FireballJutsuAbility extends Ability implements Ability.Cooldown {
         return 20.0F;
     }
 
+    public static final double BASE_RANGE = 44.0D;
+
     public static int getScaledCastDelayTicks(int mastery) {
-        double progress = Ability.getMasteryProgress(mastery);
+        double progress = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMasteryProgress(mastery);
         return Math.max(2, (int) Math.round(10.0D - (8.0D * progress)));
     }
 
     public static double getScaledSpeedMult(int mastery) {
-        double progress = Ability.getMasteryProgress(mastery);
-        return 1.0D + (0.25D * progress);
+        return com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getSpeedMultiplier(
+                mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE);
     }
 
     public static int getScaledLifeSpan(int mastery) {
-        double progress = Ability.getMasteryProgress(mastery);
-        return 80 + (int) Math.round(10.0D * progress);
+        double scaledSpeed = FireballJutsuEntity.BASE_SPEED * getScaledSpeedMult(mastery);
+        return com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                BASE_RANGE, scaledSpeed, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE,
+                1.0D);
     }
 
     @Override
@@ -63,11 +68,12 @@ public class FireballJutsuAbility extends Ability implements Ability.Cooldown {
         }
         int mastery = ninjaData != null ? ninjaData.getAbilityMastery(this) : 0;
         double speedMult = getScaledSpeedMult(mastery);
-        int extraLife = Math.max(0, getScaledLifeSpan(mastery) - 80);
+        int targetLife = getScaledLifeSpan(mastery);
 
         Vec3 look = player.getLookAngle();
         FireballJutsuEntity fireball = new FireballJutsuEntity(player, look.x, look.y, look.z);
-        fireball.setFireballSpeedAndRange((float) speedMult, extraLife);
+        fireball.setFireballSpeedAndRange((float) speedMult, 0);
+        fireball.lifeSpan = targetLife;
         player.level().addFreshEntity(fireball);
 
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),

@@ -75,7 +75,6 @@ public class DigitalShrapnelAbility extends Ability implements Ability.Cooldown 
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float damagePerBolt = this.getDamage(ninjaData);
-        double maxRange = 22.0D + 6.0D * Ability.getMasteryProgress(mastery);
 
         serverLevel.playSound(null, player.blockPosition(), NarutoSounds.BONE_SHRAPNEL.get(), SoundSource.PLAYERS, 1.25f, 1.05f);
 
@@ -96,8 +95,12 @@ public class DigitalShrapnelAbility extends Ability implements Ability.Cooldown 
         serverLevel.sendParticles(BONE_PARTICLE, muzzle.x, muzzle.y, muzzle.z, 8, 0.18, 0.18, 0.18, 0.04,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
-        double speed = 1.25D;
-        int maxLife = Math.max(16, (int) Math.ceil(maxRange / speed) + 2);
+        double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                1.875D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE);
+        int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
+                24.0D, speed, mastery,
+                com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE,
+                0.99D);
         for (int b = 0; b < 5; b++) {
             Vec3 dir = look.add(right.scale(yawOffsets[b])).add(up.scale(pitchOffsets[b])).normalize();
             Vec3 spawnPos = eyePos.add(dir.scale(0.75D));

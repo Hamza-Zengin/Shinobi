@@ -84,7 +84,8 @@ public class ShadowPossessionAbility extends Ability implements Ability.Cooldown
     }
 
     public static double getScaledRange(int mastery) {
-        return 20.0D + (10.0D * Ability.getMasteryProgress(mastery));
+        return com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                20.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD);
     }
 
     public static float getScaledDamage(int mastery) {

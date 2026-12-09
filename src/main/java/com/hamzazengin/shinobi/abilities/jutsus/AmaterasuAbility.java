@@ -129,11 +129,17 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
         return tryConsume(player, ninjaData, getFinalChakraCost(player, ninjaData), getStaminaCost(), castCooldown);
     }
 
+    public static double getScaledRange(int mastery) {
+        return com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
+                32.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU);
+    }
+
     @Override
     public void performServer(Player player, INinjaData ninjaData, int ticksActive) {
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
-        double maxRange = 32.0D;
+        int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
+        double maxRange = getScaledRange(mastery);
         Vec3 eyePos = player.getEyePosition();
         Vec3 lookDir = player.getViewVector(1.0F);
         Vec3 endPos = eyePos.add(lookDir.scale(maxRange));
@@ -198,7 +204,6 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
         }
         serverLevel.addFreshEntity(amaterasu3D);
 
-        int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float powerMult = getPowerMultiplier(mastery);
         float directDamage = this.getDamage(ninjaData);
         int fireTicks = (int) (300 * powerMult);

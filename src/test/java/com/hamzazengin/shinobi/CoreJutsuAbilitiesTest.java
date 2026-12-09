@@ -168,24 +168,24 @@ public class CoreJutsuAbilitiesTest {
     @DisplayName("Jutsu range helpers scale properly with mastery and Byakugan")
     void testJutsuRangeHelpers() {
         assertEquals(18.0D, com.hamzazengin.shinobi.abilities.jutsus.AshPileBurningAbility.getScaledRange(0), 0.001D);
-        assertEquals(20.0D, com.hamzazengin.shinobi.abilities.jutsus.AshPileBurningAbility.getScaledRange(350), 0.001D);
-        assertEquals(22.0D, com.hamzazengin.shinobi.abilities.jutsus.AshPileBurningAbility.getScaledRange(700), 0.001D);
+        assertEquals(21.6D, com.hamzazengin.shinobi.abilities.jutsus.AshPileBurningAbility.getScaledRange(350), 0.001D);
+        assertEquals(25.2D, com.hamzazengin.shinobi.abilities.jutsus.AshPileBurningAbility.getScaledRange(700), 0.001D);
 
         assertEquals(22.0D, com.hamzazengin.shinobi.abilities.jutsus.StoneSpikesAbility.getScaledRange(0), 0.001D);
-        assertEquals(26.0D, com.hamzazengin.shinobi.abilities.jutsus.StoneSpikesAbility.getScaledRange(700), 0.001D);
+        assertEquals(30.8D, com.hamzazengin.shinobi.abilities.jutsus.StoneSpikesAbility.getScaledRange(700), 0.001D);
 
         assertEquals(22.0D, com.hamzazengin.shinobi.abilities.jutsus.AdamantineChainsAbility.getScaledRange(0), 0.001D);
-        assertEquals(26.0D, com.hamzazengin.shinobi.abilities.jutsus.AdamantineChainsAbility.getScaledRange(700), 0.001D);
+        assertEquals(30.8D, com.hamzazengin.shinobi.abilities.jutsus.AdamantineChainsAbility.getScaledRange(700), 0.001D);
 
         assertEquals(20.0D, com.hamzazengin.shinobi.abilities.jutsus.WoodPrisonAbility.getScaledRange(0), 0.001D);
-        assertEquals(24.0D, com.hamzazengin.shinobi.abilities.jutsus.WoodPrisonAbility.getScaledRange(700), 0.001D);
+        assertEquals(28.0D, com.hamzazengin.shinobi.abilities.jutsus.WoodPrisonAbility.getScaledRange(700), 0.001D);
 
         assertEquals(22, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(false));
         assertEquals(26, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(true));
 
         assertEquals(20.0D, com.hamzazengin.shinobi.abilities.jutsus.ShadowPossessionAbility.getScaledRange(0), 0.001D);
-        assertEquals(25.0D, com.hamzazengin.shinobi.abilities.jutsus.ShadowPossessionAbility.getScaledRange(350), 0.001D);
-        assertEquals(30.0D, com.hamzazengin.shinobi.abilities.jutsus.ShadowPossessionAbility.getScaledRange(700), 0.001D);
+        assertEquals(24.0D, com.hamzazengin.shinobi.abilities.jutsus.ShadowPossessionAbility.getScaledRange(350), 0.001D);
+        assertEquals(28.0D, com.hamzazengin.shinobi.abilities.jutsus.ShadowPossessionAbility.getScaledRange(700), 0.001D);
 
         net.minecraft.world.phys.Vec3 anchor = com.hamzazengin.shinobi.abilities.JutsuTargetingHelper.computeMissAnchor(
                 new net.minecraft.world.phys.Vec3(0, 0, 0),
@@ -231,8 +231,8 @@ public class CoreJutsuAbilitiesTest {
         assertEquals(60, com.hamzazengin.shinobi.abilities.jutsus.ShadowPossessionAbility.getScaledHoldDuration(1500));
 
         assertEquals(22, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(false, 0));
-        assertEquals(26, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(false, 700));
+        assertEquals(31, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(false, 700));
         assertEquals(26, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(true, 0));
-        assertEquals(30, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(true, 700));
+        assertEquals(36, com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility.getScaledRange(true, 700));
     }
 }

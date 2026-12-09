@@ -84,6 +84,82 @@ public final class NinjaMasteryHelper {
         return Ability.getMasteryTier(mastery);
     }
 
+    // --- Centralized Role-Based Speed & Range Mastery Scaling ---
+
+    public enum JutsuScalingProfile {
+        /** Fast/agile projectiles (Phoenix Flower, Vacuum Spheres, Digital Shrapnel): tight speed cap to preserve dodgeability. */
+        AGILE_PROJECTILE(0.15D, 0.30D),
+        /** Core medium/heavy elemental projectiles (Fireball, Water Bullet, Earth Dragon Bullet). */
+        HEAVY_PROJECTILE(0.25D, 0.35D),
+        /** High-tier / ultimate jutsus (Water Dragon, Rasenshuriken, Amaterasu, Kirin, Tsukuyomi). */
+        ULTIMATE_JUTSU(0.20D, 0.30D),
+        /** Ranged control, ground eruption, and wave/spread jutsus (Shadow*, Wind Breaker, Hakke Kusho, Stone Spikes, Wood*, Chains, Ash). */
+        CONTROL_SPREAD(0.20D, 0.40D);
+
+        private final double maxSpeedBonus;
+        private final double maxRangeBonus;
+
+        JutsuScalingProfile(double maxSpeedBonus, double maxRangeBonus) {
+            this.maxSpeedBonus = maxSpeedBonus;
+            this.maxRangeBonus = maxRangeBonus;
+        }
+
+        public double getMaxSpeedBonus() {
+            return this.maxSpeedBonus;
+        }
+
+        public double getMaxRangeBonus() {
+            return this.maxRangeBonus;
+        }
+    }
+
+    public static double getMasteryProgress(int mastery) {
+        return Ability.getMasteryProgress(Math.max(0, mastery));
+    }
+
+    public static double getSpeedMultiplier(int mastery, JutsuScalingProfile profile) {
+        if (profile == null) {
+            return 1.0D;
+        }
+        return 1.0D + (getMasteryProgress(mastery) * profile.getMaxSpeedBonus());
+    }
+
+    public static double getRangeMultiplier(int mastery, JutsuScalingProfile profile) {
+        if (profile == null) {
+            return 1.0D;
+        }
+        return 1.0D + (getMasteryProgress(mastery) * profile.getMaxRangeBonus());
+    }
+
+    public static double scaleSpeed(double baseSpeed, int mastery, JutsuScalingProfile profile) {
+        return Math.max(0.05D, baseSpeed * getSpeedMultiplier(mastery, profile));
+    }
+
+    public static double scaleRange(double baseRange, int mastery, JutsuScalingProfile profile) {
+        return Math.max(1.0D, baseRange * getRangeMultiplier(mastery, profile));
+    }
+
+    /**
+     * Computes projectile lifespan in ticks so travel distance matches the mastery-scaled target range.
+     * Supports both dragless projectiles ({@code dragFactor >= 1.0}) and ThrowableProjectile air drag ({@code 0.99}).
+     */
+    public static int computeProjectileLifeTicks(double baseRange, double actualSpeed, int mastery,
+                                                 JutsuScalingProfile profile, double dragFactor) {
+        double targetRange = scaleRange(baseRange, mastery, profile);
+        double safeSpeed = Math.max(0.05D, actualSpeed);
+        if (dragFactor >= 0.999999D || dragFactor <= 0.0D) {
+            return Math.max(10, (int) Math.ceil(targetRange / safeSpeed));
+        }
+        double oneMinusDrag = 1.0D - dragFactor;
+        double ratio = (targetRange * oneMinusDrag) / safeSpeed;
+        if (ratio >= 0.98D) {
+            // Target distance approaches asymptotic drag ceiling; cap safely
+            return Math.max(10, (int) Math.ceil(targetRange / (safeSpeed * 0.5D)));
+        }
+        double ticks = Math.log(1.0D - ratio) / Math.log(dragFactor);
+        return Math.max(10, (int) Math.ceil(ticks));
+    }
+
     // --- Unlock & Prerequisite Checks ---
 
     public static boolean isScrollRequiredJutsu(Identifier id) {
