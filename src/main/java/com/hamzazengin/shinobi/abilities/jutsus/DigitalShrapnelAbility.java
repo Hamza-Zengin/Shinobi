@@ -96,7 +96,7 @@ public class DigitalShrapnelAbility extends Ability implements Ability.Cooldown 
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
         double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
-                1.875D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE);
+                2.15625D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE);
         int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
                 24.0D, speed, mastery,
                 com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE,

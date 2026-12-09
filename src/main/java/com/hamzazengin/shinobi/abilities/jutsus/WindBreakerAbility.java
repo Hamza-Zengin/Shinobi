@@ -58,7 +58,7 @@ public class WindBreakerAbility extends Ability implements Ability.Cooldown {
         int maxRange = (int) Math.round(com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleRange(
                 16.0D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD));
         double funnelSpeed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
-                1.35D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD);
+                1.620D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.CONTROL_SPREAD);
 
         Vec3 look = player.getLookAngle();
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.PLAYERS, 2.0f, 0.7f);

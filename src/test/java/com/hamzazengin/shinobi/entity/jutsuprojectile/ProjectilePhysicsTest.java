@@ -84,11 +84,11 @@ public class ProjectilePhysicsTest {
         FireballJutsuAbility ability = new FireballJutsuAbility();
         assertEquals(ChakraElement.FIRE, ability.getChakraElement());
 
-        // Mastery 0 -> base speed 1.0, base lifespan 54 (~44.5 blocks at 0.825 b/t)
+        // Mastery 0 -> base speed 1.0, base lifespan 43 (~44 blocks at 1.03125 b/t)
         assertEquals(1.0D, FireballJutsuAbility.getScaledSpeedMult(0), 1.0E-5D);
-        assertEquals(54, FireballJutsuAbility.getScaledLifeSpan(0));
+        assertEquals(43, FireballJutsuAbility.getScaledLifeSpan(0));
 
-        // Higher mastery -> faster speed and longer travel distance
+        // Higher mastery -> 1.0x -> 2.0x speed while preserving +35% range
         double midSpeed = FireballJutsuAbility.getScaledSpeedMult(350);
         double maxSpeed = FireballJutsuAbility.getScaledSpeedMult(700);
         int midLife = FireballJutsuAbility.getScaledLifeSpan(350);
@@ -96,21 +96,21 @@ public class ProjectilePhysicsTest {
 
         assertTrue(midSpeed > 1.0D && maxSpeed >= midSpeed,
                 "Speed multiplier must scale upward with mastery");
-        assertEquals(1.25D, maxSpeed, 1.0E-5D);
-        assertTrue(midLife >= 54 && maxLife >= midLife,
-                "LifeSpan must scale upward with mastery to reach +35% range");
-        assertEquals(58, maxLife);
+        assertEquals(1.50D, midSpeed, 1.0E-5D);
+        assertEquals(2.00D, maxSpeed, 1.0E-5D);
+        assertEquals(34, midLife);
+        assertEquals(29, maxLife);
 
-        // Enlarged Fireball hitbox and +50% base speeds
+        // Enlarged Fireball hitbox and new base speeds (previous max speeds)
         assertEquals(2.4F, FireballJutsuEntity.ENTITY_SIZE, 1.0E-5F);
-        assertEquals(0.825D, FireballJutsuEntity.BASE_SPEED, 1.0E-5D);
-        assertEquals(1.35D, RasenshurikenEntity.BASE_SPEED, 1.0E-5D);
+        assertEquals(1.03125D, FireballJutsuEntity.BASE_SPEED, 1.0E-5D);
+        assertEquals(1.62D, RasenshurikenEntity.BASE_SPEED, 1.0E-5D);
 
-        // Centralized NinjaMasteryHelper scaling & safe defaults for 0/negative mastery
-        assertEquals(1.80D, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
-                1.80D, -10, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE), 1.0E-5D);
+        // Centralized NinjaMasteryHelper scaling (1x -> 2x) & safe defaults for 0/negative mastery
         assertEquals(2.07D, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
-                1.80D, 700, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE), 1.0E-5D);
+                2.07D, -10, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE), 1.0E-5D);
+        assertEquals(4.14D, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
+                2.07D, 700, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE), 1.0E-5D);
         assertEquals(41.6D, com.hamzazengin.shinobi.abilities.jutsus.AmaterasuAbility.getScaledRange(700), 1.0E-5D);
         assertEquals(46.8D, com.hamzazengin.shinobi.abilities.jutsus.KirinAbility.getScaledRange(700), 1.0E-5D);
     }
