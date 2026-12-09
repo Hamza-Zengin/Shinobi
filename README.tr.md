@@ -2,7 +2,7 @@
 
 ![Shinobi Banner](docs/banner.png)
 
-[![Build](https://github.com/Hamza-Zengin/Shinobi/actions/workflows/gradle.yml/badge.svg)](https://github.com/Hamza-Zengin/Shinobi/actions/workflows/gradle.yml) [![License: MIT](https://img.shields.io/github/license/Hamza-Zengin/Shinobi)](LICENSE) [![Release](https://img.shields.io/github/v/release/Hamza-Zengin/Shinobi?include_prereleases)](https://github.com/Hamza-Zengin/Shinobi/releases) ![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.83%2B-orange) ![Java 25](https://img.shields.io/badge/Java-25-blue)
+[![Build](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml/badge.svg)](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml) [![License: MIT](https://img.shields.io/github/license/Shiin-0/Shinobi)](LICENSE) [![Release](https://img.shields.io/github/v/release/Shiin-0/Shinobi?include_prereleases)](https://github.com/Shiin-0/Shinobi/releases) ![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.83%2B-orange) ![Java 25](https://img.shields.io/badge/Java-25-blue)
 
 [English README](README.md) | [Değişiklik Günlüğü](CHANGELOG.md) | [Oynanış Rehberi](docs/guide/README.md) | [Jutsu Dengesi](docs/JUTSU_BALANCE.md)
 
@@ -25,7 +25,7 @@
 ## Kurulum
 
 1. Minecraft 26.3 için [NeoForge](https://neoforged.net/) kurun.
-2. [Releases](https://github.com/Hamza-Zengin/shinobi/releases) sayfasından `shinobi-1.0.0.jar` dosyasını indirin.
+2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.0.0.jar` dosyasını indirin.
 3. JAR dosyasını `.minecraft/mods/` klasörüne koyun ve oyunu başlatın.
 
 ## Kaynaktan Derleme
@@ -38,7 +38,7 @@ Oynanabilir JAR dosyası `build/libs/shinobi-<sürüm>.jar` altında üretilir.
 
 ## Katkıda Bulunma
 
-[CONTRIBUTING.md](CONTRIBUTING.md), [Davranış Kuralları](CODE_OF_CONDUCT.md) ve [Güvenlik Politikası](SECURITY.md) dosyalarına bakın. Hataları [Issues](https://github.com/Hamza-Zengin/Shinobi/issues/new/choose) üzerinden bildirin.
+[CONTRIBUTING.md](CONTRIBUTING.md), [Davranış Kuralları](CODE_OF_CONDUCT.md) ve [Güvenlik Politikası](SECURITY.md) dosyalarına bakın. Hataları [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose) üzerinden bildirin.
 
 ## Lisans
 

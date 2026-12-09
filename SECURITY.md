@@ -8,7 +8,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in **Shinobi** (such as server packet exploits, DoS vectors, or privilege escalation), please report it privately via [GitHub Security Advisories](https://github.com/Hamza-Zengin/shinobi/security/advisories/new) instead of opening a public issue.
+If you discover a security vulnerability in **Shinobi** (such as server packet exploits, DoS vectors, or privilege escalation), please report it privately via [GitHub Security Advisories](https://github.com/Shiin-0/Shinobi/security/advisories/new) instead of opening a public issue.
 
 Please include:
 - Affected mod, NeoForge, and Minecraft versions
