@@ -81,7 +81,7 @@ public class WaterDragonAbility extends Ability implements Ability.Cooldown {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float dragonDamage = this.getDamage(ninjaData);
         double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
-                1.275D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU);
+                1.530D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU);
         int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
                 48.0D, speed, mastery,
                 com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.ULTIMATE_JUTSU,

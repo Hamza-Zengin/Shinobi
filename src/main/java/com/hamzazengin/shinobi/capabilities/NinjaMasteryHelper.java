@@ -87,14 +87,14 @@ public final class NinjaMasteryHelper {
     // --- Centralized Role-Based Speed & Range Mastery Scaling ---
 
     public enum JutsuScalingProfile {
-        /** Fast/agile projectiles (Phoenix Flower, Vacuum Spheres, Digital Shrapnel): tight speed cap to preserve dodgeability. */
-        AGILE_PROJECTILE(0.15D, 0.30D),
-        /** Core medium/heavy elemental projectiles (Fireball, Water Bullet, Earth Dragon Bullet). */
-        HEAVY_PROJECTILE(0.25D, 0.35D),
-        /** High-tier / ultimate jutsus (Water Dragon, Rasenshuriken, Amaterasu, Kirin, Tsukuyomi). */
-        ULTIMATE_JUTSU(0.20D, 0.30D),
+        /** Fast/agile projectiles (Phoenix Flower, Vacuum Spheres, Digital Shrapnel): scales 1x -> 2x speed with mastery. */
+        AGILE_PROJECTILE(1.00D, 0.30D),
+        /** Core medium/heavy elemental projectiles (Fireball, Water Bullet, Earth Dragon Bullet): scales 1x -> 2x speed with mastery. */
+        HEAVY_PROJECTILE(1.00D, 0.35D),
+        /** High-tier / ultimate jutsus (Water Dragon, Rasenshuriken, Amaterasu, Kirin, Tsukuyomi): scales 1x -> 2x speed with mastery. */
+        ULTIMATE_JUTSU(1.00D, 0.30D),
         /** Ranged control, ground eruption, and wave/spread jutsus (Shadow*, Wind Breaker, Hakke Kusho, Stone Spikes, Wood*, Chains, Ash). */
-        CONTROL_SPREAD(0.20D, 0.40D);
+        CONTROL_SPREAD(1.00D, 0.40D);
 
         private final double maxSpeedBonus;
         private final double maxRangeBonus;

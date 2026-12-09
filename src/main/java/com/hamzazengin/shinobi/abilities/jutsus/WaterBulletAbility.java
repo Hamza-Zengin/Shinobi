@@ -55,7 +55,7 @@ public class WaterBulletAbility extends Ability implements Ability.Cooldown {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float bulletDamage = this.getDamage(ninjaData);
         double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
-                1.125D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE);
+                1.40625D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE);
         int maxLife = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
                 36.0D, speed, mastery,
                 com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.HEAVY_PROJECTILE,

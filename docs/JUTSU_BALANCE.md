@@ -82,27 +82,27 @@ Sorted alphabetically by name.
 
 ## Projectile Speed & Mastery Range Scaling
 
-All offensive projectiles and ranged control/spread jutsus scale both **travel speed** and **maximum range/distance** centrally via `NinjaMasteryHelper.JutsuScalingProfile` over mastery `0 → 700` (with safe 0-mastery base defaults for NPCs, bosses, and clones):
+All offensive projectiles and ranged control/spread jutsus scale **travel speed** from `1.0x → 2.0x` (0 mastery = previous max mastery speed; max mastery = 2× that speed) while keeping **maximum range/distance** centrally scaled via `NinjaMasteryHelper.JutsuScalingProfile` over mastery `0 → 700` (with safe 0-mastery base defaults for NPCs, bosses, and clones):
 
-- **`AGILE_PROJECTILE`:** Max Speed **+15%**, Max Range **+30%**
-- **`HEAVY_PROJECTILE`:** Max Speed **+25%**, Max Range **+35%**
-- **`ULTIMATE_JUTSU`:** Max Speed **+20%**, Max Range **+30%**
-- **`CONTROL_SPREAD`:** Max Wave Speed **+20%**, Max Range **+40%**
+- **`AGILE_PROJECTILE`:** Max Speed **+100% (`2.0x`)**, Max Range **+30%**
+- **`HEAVY_PROJECTILE`:** Max Speed **+100% (`2.0x`)**, Max Range **+35%**
+- **`ULTIMATE_JUTSU`:** Max Speed **+100% (`2.0x`)**, Max Range **+30%**
+- **`CONTROL_SPREAD`:** Max Wave Speed **+100% (`2.0x`)**, Max Range **+40%**
 
-| Jutsu | Profile | Base Speed (M0) | Max Mastery Speed (M700) | Base Range → Max Mastery Range |
+| Jutsu | Profile | Base Speed (M0 = Prev Max) | Max Mastery Speed (M700 = 2x) | Base Range → Max Mastery Range |
 | --- | --- | ---: | ---: | --- |
-| `fireball` | `HEAVY_PROJECTILE` | `0.825 b/t` (16.5 b/s) | `1.031 b/t` (20.6 b/s) | `44.0 → 59.4 blocks` |
-| `water_bullet` | `HEAVY_PROJECTILE` | `1.125 b/t` (22.5 b/s) | `1.406 b/t` (28.1 b/s) | `36.0 → 48.6 blocks` |
-| `earth_dragon_bullet` | `HEAVY_PROJECTILE` | `1.275 b/t` (25.5 b/s) | `1.594 b/t` (31.9 b/s) | `42.0 → 56.7 blocks` |
-| `phoenix_flower` | `AGILE_PROJECTILE` | `1.275 b/t` (25.5 b/s) | `1.466 b/t` (29.3 b/s) | `38.0 → 49.4 blocks` |
-| `vacuum_spheres` | `AGILE_PROJECTILE` | `1.800 b/t` (36.0 b/s) | `2.070 b/t` (41.4 b/s) | `44.0 → 57.2 blocks` |
-| `digital_shrapnel` | `AGILE_PROJECTILE` | `1.875 b/t` (37.5 b/s) | `2.156 b/t` (43.1 b/s) | `24.0 → 31.2 blocks` |
-| `water_dragon` *(homing)* | `ULTIMATE_JUTSU` | `1.275 b/t` (25.5 b/s) | `1.530 b/t` (30.6 b/s) | `48.0 → 62.4 blocks` |
-| `rasenshuriken` | `ULTIMATE_JUTSU` | `1.350 b/t` (27.0 b/s) | `1.620 b/t` (32.4 b/s) | `64.0 → 83.2 blocks` |
+| `fireball` | `HEAVY_PROJECTILE` | `1.031 b/t` (20.6 b/s) | `2.063 b/t` (41.3 b/s) | `44.0 → 59.4 blocks` |
+| `water_bullet` | `HEAVY_PROJECTILE` | `1.406 b/t` (28.1 b/s) | `2.813 b/t` (56.3 b/s) | `36.0 → 48.6 blocks` |
+| `earth_dragon_bullet` | `HEAVY_PROJECTILE` | `1.594 b/t` (31.9 b/s) | `3.188 b/t` (63.8 b/s) | `42.0 → 56.7 blocks` |
+| `phoenix_flower` | `AGILE_PROJECTILE` | `1.466 b/t` (29.3 b/s) | `2.933 b/t` (58.7 b/s) | `38.0 → 49.4 blocks` |
+| `vacuum_spheres` | `AGILE_PROJECTILE` | `2.070 b/t` (41.4 b/s) | `4.140 b/t` (82.8 b/s) | `44.0 → 57.2 blocks` |
+| `digital_shrapnel` | `AGILE_PROJECTILE` | `2.156 b/t` (43.1 b/s) | `4.313 b/t` (86.3 b/s) | `24.0 → 31.2 blocks` |
+| `water_dragon` *(homing)* | `ULTIMATE_JUTSU` | `1.530 b/t` (30.6 b/s) | `3.060 b/t` (61.2 b/s) | `48.0 → 62.4 blocks` |
+| `rasenshuriken` | `ULTIMATE_JUTSU` | `1.620 b/t` (32.4 b/s) | `3.240 b/t` (64.8 b/s) | `64.0 → 83.2 blocks` |
 | `amaterasu` | `ULTIMATE_JUTSU` | Instant focal | - | `32.0 → 41.6 blocks` |
 | `kirin` | `ULTIMATE_JUTSU` | Sky strike | - | `36.0 → 46.8 blocks` |
 | `tsukuyomi` | `ULTIMATE_JUTSU` | Instant gaze | - | `20.0 → 26.0 blocks` |
-| `wind_breaker` *(funnel)* | `CONTROL_SPREAD` | `1.350 b/t` (27.0 b/s) | `1.620 b/t` (32.4 b/s) | `16 → 22 blocks` |
+| `wind_breaker` *(funnel)* | `CONTROL_SPREAD` | `1.620 b/t` (32.4 b/s) | `3.240 b/t` (64.8 b/s) | `16 → 22 blocks` |
 | `shadow_possession` | `CONTROL_SPREAD` | Ground line | - | `20.0 → 28.0 blocks` |
 | `shadow_strangle` | `CONTROL_SPREAD` | AoE bind | - | `8.0 → 11.2 blocks` |
 | `hakke_kusho` | `CONTROL_SPREAD` | Instant wave | - | `22 → 31` *(Byakugan: `26 → 36`)* |

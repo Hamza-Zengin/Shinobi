@@ -61,7 +61,7 @@ public class PhoenixFlowerAbility extends Ability implements Ability.Cooldown {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         final float perBallDamage = this.getDamage(ninjaData);
         final double speed = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.scaleSpeed(
-                1.275D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE);
+                1.46625D, mastery, com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE);
         final int lifeSpan = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.computeProjectileLifeTicks(
                 38.0D, speed, mastery,
                 com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.JutsuScalingProfile.AGILE_PROJECTILE,
