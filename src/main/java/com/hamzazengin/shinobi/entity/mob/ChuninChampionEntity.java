@@ -546,6 +546,7 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
         super.die(source);
         if (!this.level().isClientSide()) {
             this.bossEvent.removeAllPlayers();
+            this.trackingPlayers.clear();
             if (source.getEntity() instanceof ServerPlayer killer) {
                 // Award +9 bonus enemy defeats (+1 from LivingDeathEvent = +10 total) and +5 rogue ninja defeats
                 var data = killer.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -559,6 +560,13 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
                         killer, NinjaProgressTrigger.Action.DEFEAT_BOSS, "chunin_champion");
             }
         }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        this.trackingPlayers.clear();
+        this.bossEvent.removeAllPlayers();
+        super.remove(reason);
     }
 
     @Override

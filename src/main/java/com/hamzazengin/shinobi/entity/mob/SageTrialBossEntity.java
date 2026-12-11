@@ -18,6 +18,7 @@ import com.hamzazengin.shinobi.item.NarutoItems;
 import com.hamzazengin.shinobi.registries.NarutoRegistries;
 import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -69,6 +70,7 @@ import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -766,7 +768,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
             if (entity == this || !entity.isAlive() || entity.isSpectator() || isProtectedFriendly(entity)) {
                 continue;
             }
-            if (entity instanceof Player && !this.duelActive) {
+            if ((entity instanceof Player || entity instanceof ShadowCloneEntity) && !this.duelActive) {
                 continue;
             }
             if (entity.distanceToSqr(this) <= radiusSq) {
@@ -801,6 +803,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         super.addAdditionalSaveData(output);
         output.putBoolean("DuelActive", this.duelActive);
         output.putBoolean("PhaseTwoTriggered", this.phaseTwoTriggered);
+        output.store("Participants", UUIDUtil.CODEC.listOf(), List.copyOf(this.participantUuids));
     }
 
     @Override
@@ -811,6 +814,8 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         this.entityData.set(DATA_DUEL_ACTIVE, this.duelActive);
         this.entityData.set(DATA_PHASE_TWO, this.phaseTwoTriggered);
         this.bossEvent.setVisible(this.duelActive);
+        this.participantUuids.clear();
+        input.read("Participants", UUIDUtil.CODEC.listOf()).ifPresent(this.participantUuids::addAll);
     }
 
     @Override
@@ -835,6 +840,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
             }
 
             this.bossEvent.removeAllPlayers();
+            this.trackingPlayers.clear();
 
             Component victoryMsg = Component.translatable("entity.shinobi.sage_trial_boss.victory")
                     .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
@@ -854,5 +860,12 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
                     32, 0.7D, 0.8D, 0.7D, 0.2D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        this.trackingPlayers.clear();
+        this.bossEvent.removeAllPlayers();
+        super.remove(reason);
     }
 }

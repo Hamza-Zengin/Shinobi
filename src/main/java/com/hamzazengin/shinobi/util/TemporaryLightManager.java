@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -37,6 +39,10 @@ public final class TemporaryLightManager {
 
     public static final int DEFAULT_DURATION_TICKS = 200;
     public static final int FLASH_LIGHT_LEVEL = 15;
+    public static final int MAX_PENDING_RESTORES = 2048;
+
+    private record PendingRestoreKey(ResourceKey<Level> dimension, ChunkPos chunkPos) {
+    }
 
     /**
      * Minimal world abstraction so placement, refresh, tick expiry, and shutdown cleanup
@@ -86,6 +92,7 @@ public final class TemporaryLightManager {
     }
 
     private static final Map<LightKey, LightEntry> ACTIVE_LIGHTS = new ConcurrentHashMap<>();
+    private static final Map<PendingRestoreKey, Map<BlockPos, BlockState>> PENDING_RESTORES = new ConcurrentHashMap<>();
 
     private TemporaryLightManager() {
     }
@@ -128,6 +135,7 @@ public final class TemporaryLightManager {
             if (existing != null) {
                 if (currentState.is(Blocks.LIGHT)) {
                     existing.expireGameTime = Math.max(existing.expireGameTime, newExpireGameTime);
+                    cancelPendingRestore(dimension, candidate);
                     if (currentState.getValue(LightBlock.LEVEL) != FLASH_LIGHT_LEVEL) {
                         world.setBlock(candidate, currentState.setValue(LightBlock.LEVEL, FLASH_LIGHT_LEVEL));
                     }
@@ -143,6 +151,7 @@ public final class TemporaryLightManager {
 
             BlockState lightState = createLightState(currentState, FLASH_LIGHT_LEVEL);
             if (world.setBlock(candidate, lightState)) {
+                cancelPendingRestore(dimension, candidate);
                 ACTIVE_LIGHTS.put(key, new LightEntry(currentState, newExpireGameTime));
                 return true;
             }
@@ -236,7 +245,10 @@ public final class TemporaryLightManager {
             }
             LightEntry entry = mapEntry.getValue();
             if (isExpired(currentGameTime, entry.expireGameTime)) {
-                restoreIfStillLight(world, key.pos(), entry.originalState);
+                if (!restoreIfStillLight(world, key.pos(), entry.originalState)
+                        && world.isInWorldBounds(key.pos()) && !world.isLoaded(key.pos())) {
+                    queuePendingRestore(dimension, key.pos(), entry.originalState);
+                }
                 it.remove();
             }
         }
@@ -253,30 +265,51 @@ public final class TemporaryLightManager {
     }
 
     public static void clearAll(@Nullable Function<ResourceKey<Level>, LightWorldAdapter> levelResolver) {
-        if (ACTIVE_LIGHTS.isEmpty()) {
-            return;
+        if (!ACTIVE_LIGHTS.isEmpty()) {
+            Iterator<Map.Entry<LightKey, LightEntry>> it = ACTIVE_LIGHTS.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<LightKey, LightEntry> mapEntry = it.next();
+                LightKey key = mapEntry.getKey();
+                LightEntry entry = mapEntry.getValue();
+                if (levelResolver != null) {
+                    LightWorldAdapter world = levelResolver.apply(key.dimension());
+                    if (world != null) {
+                        restoreIfStillLight(world, key.pos(), entry.originalState);
+                    }
+                }
+                it.remove();
+            }
         }
-        Iterator<Map.Entry<LightKey, LightEntry>> it = ACTIVE_LIGHTS.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<LightKey, LightEntry> mapEntry = it.next();
-            LightKey key = mapEntry.getKey();
-            LightEntry entry = mapEntry.getValue();
+        if (!PENDING_RESTORES.isEmpty()) {
             if (levelResolver != null) {
-                LightWorldAdapter world = levelResolver.apply(key.dimension());
-                if (world != null) {
-                    restoreIfStillLight(world, key.pos(), entry.originalState);
+                for (Map.Entry<PendingRestoreKey, Map<BlockPos, BlockState>> chunkEntry : PENDING_RESTORES.entrySet()) {
+                    LightWorldAdapter world = levelResolver.apply(chunkEntry.getKey().dimension());
+                    if (world != null) {
+                        for (Map.Entry<BlockPos, BlockState> blockEntry : chunkEntry.getValue().entrySet()) {
+                            restoreIfStillLight(world, blockEntry.getKey(), blockEntry.getValue());
+                        }
+                    }
                 }
             }
-            it.remove();
+            PENDING_RESTORES.clear();
         }
     }
 
     public static void clearAll() {
         ACTIVE_LIGHTS.clear();
+        PENDING_RESTORES.clear();
     }
 
     public static int getActiveLightCount() {
         return ACTIVE_LIGHTS.size();
+    }
+
+    public static int getPendingRestoreCount() {
+        int total = 0;
+        for (Map<BlockPos, BlockState> chunkMap : PENDING_RESTORES.values()) {
+            total += chunkMap.size();
+        }
+        return total;
     }
 
     @Nullable
@@ -285,6 +318,54 @@ public final class TemporaryLightManager {
             return null;
         }
         return ACTIVE_LIGHTS.get(new LightKey(dimension, pos));
+    }
+
+    private static void queuePendingRestore(ResourceKey<Level> dimension, BlockPos pos, BlockState originalState) {
+        if (dimension == null || pos == null || originalState == null) {
+            return;
+        }
+        if (getPendingRestoreCount() >= MAX_PENDING_RESTORES) {
+            return;
+        }
+        BlockPos immutablePos = pos.immutable();
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, new ChunkPos(immutablePos));
+        PENDING_RESTORES.computeIfAbsent(chunkKey, k -> new ConcurrentHashMap<>())
+                .putIfAbsent(immutablePos, originalState);
+    }
+
+    private static void cancelPendingRestore(ResourceKey<Level> dimension, BlockPos pos) {
+        if (PENDING_RESTORES.isEmpty() || dimension == null || pos == null) {
+            return;
+        }
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, new ChunkPos(pos));
+        PENDING_RESTORES.computeIfPresent(chunkKey, (k, chunkMap) -> {
+            chunkMap.remove(pos);
+            return chunkMap.isEmpty() ? null : chunkMap;
+        });
+    }
+
+    public static void flushPendingRestoresForChunk(@Nullable LightWorldAdapter world, @Nullable ChunkPos chunkPos) {
+        if (world == null || chunkPos == null || PENDING_RESTORES.isEmpty()) {
+            return;
+        }
+        PendingRestoreKey chunkKey = new PendingRestoreKey(world.dimension(), chunkPos);
+        Map<BlockPos, BlockState> pending = PENDING_RESTORES.remove(chunkKey);
+        if (pending == null || pending.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<BlockPos, BlockState> entry : pending.entrySet()) {
+            restoreIfStillLight(world, entry.getKey(), entry.getValue());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (event == null || PENDING_RESTORES.isEmpty()) {
+            return;
+        }
+        if (event.getLevel() instanceof ServerLevel serverLevel && !serverLevel.isClientSide()) {
+            flushPendingRestoresForChunk(adaptServerLevel(serverLevel), event.getChunk().getPos());
+        }
     }
 
     @SubscribeEvent
@@ -318,7 +399,10 @@ public final class TemporaryLightManager {
             }
             LightEntry entry = mapEntry.getValue();
             if (isExpired(level.getGameTime(), entry.expireGameTime)) {
-                restoreIfStillLight(level, key.pos(), entry.originalState);
+                if (!restoreIfStillLight(level, key.pos(), entry.originalState)
+                        && level.isInWorldBounds(key.pos()) && !level.isLoaded(key.pos())) {
+                    queuePendingRestore(dim, key.pos(), entry.originalState);
+                }
                 it.remove();
             }
         }
@@ -326,7 +410,7 @@ public final class TemporaryLightManager {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        if (event == null || ACTIVE_LIGHTS.isEmpty()) {
+        if (event == null || (ACTIVE_LIGHTS.isEmpty() && PENDING_RESTORES.isEmpty())) {
             return;
         }
         clearAll(event.getServer());
