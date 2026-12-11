@@ -57,11 +57,11 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
     }
 
     public static void encode(ServerAbilityActivatePacket msg, FriendlyByteBuf outBuffer) {
-        outBuffer.writeIdentifier(msg.abilityId);
+        outBuffer.writeUtf(msg.abilityId != null ? msg.abilityId.toString() : "", 256);
     }
 
     public static ServerAbilityActivatePacket decode(FriendlyByteBuf inBuffer) {
-        return new ServerAbilityActivatePacket(inBuffer.readIdentifier());
+        return new ServerAbilityActivatePacket(Identifier.tryParse(inBuffer.readUtf(256)));
     }
 
     public static void playQuickHandSealSequence(ServerPlayer player, NinjaData ninjaData) {

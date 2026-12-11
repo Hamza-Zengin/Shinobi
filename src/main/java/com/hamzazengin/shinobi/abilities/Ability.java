@@ -249,7 +249,7 @@ public abstract class Ability {
         }
     }
 
-    public NinjaRank getRequiredRank() {
+    public final NinjaRank getRequiredRank() {
         JutsuDataManager.JutsuStats stats = getDataStats();
         if (stats != null && stats.requiredRank() != null && !stats.requiredRank().isBlank()) {
             return parseRankOrFallback(stats.requiredRank(), getDefaultRequiredRank());
@@ -460,7 +460,7 @@ public abstract class Ability {
     }
 
     public boolean requiresActivationDelay() {
-        return !isUtilityAbility() && getDefaultChakraCost() > 0.0F;
+        return !isUtilityAbility() && getChakraCost() > 0.0F;
     }
 
     public int getBaseActivationDelayTicks() {

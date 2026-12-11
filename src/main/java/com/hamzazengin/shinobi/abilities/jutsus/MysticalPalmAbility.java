@@ -42,7 +42,7 @@ public class MysticalPalmAbility extends Ability implements Ability.Channeled, A
     }
 
     @Override
-    public NinjaRank getRequiredRank() {
+    public NinjaRank getDefaultRequiredRank() {
         return NinjaRank.CHUNIN;
     }
 

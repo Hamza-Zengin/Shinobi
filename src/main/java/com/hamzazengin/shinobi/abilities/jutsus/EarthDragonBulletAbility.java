@@ -37,7 +37,7 @@ public class EarthDragonBulletAbility extends Ability implements Ability.Cooldow
     }
 
     @Override
-    public NinjaRank getRequiredRank() {
+    public NinjaRank getDefaultRequiredRank() {
         return NinjaRank.CHUNIN;
     }
 

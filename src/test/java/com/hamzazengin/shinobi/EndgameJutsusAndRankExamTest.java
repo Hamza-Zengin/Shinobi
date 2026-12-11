@@ -120,12 +120,12 @@ class EndgameJutsusAndRankExamTest {
     }
 
     @Test
-    void anbuRankExamRequires50Enemies2BossesOrAkatsuki3Missions4Jutsus() {
+    void anbuRankExamRequires80Enemies2BossesOrAkatsuki3Missions4Jutsus() {
         NinjaData data = new NinjaData(true);
         data.setRank("JONIN");
         data.setBaseMaxChakra(380.0f);
         data.setBaseMaxStamina(260.0f);
-        data.setEnemiesDefeated(50);
+        data.setEnemiesDefeated(80);
         data.setAkatsukiNinjasDefeated(1);
         data.setBossesDefeated(1);
         data.setCompletedMissionsCount(3);
@@ -146,8 +146,8 @@ class EndgameJutsusAndRankExamTest {
         data.setCompletedMissionsCount(3);
 
         // Missing enemies
-        data.setEnemiesDefeated(49);
-        assertFalse(NinjaRank.JONIN.canRankUp(data), "JONIN with only 49 enemies should not pass");
+        data.setEnemiesDefeated(79);
+        assertFalse(NinjaRank.JONIN.canRankUp(data), "JONIN with only 79 enemies should not pass");
     }
 
     @Test

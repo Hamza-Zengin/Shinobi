@@ -20,7 +20,7 @@ public class ChakraChargeAbility extends Ability implements Ability.Channeled {
     }
 
     @Override
-    public NinjaRank getRequiredRank() {
+    public NinjaRank getDefaultRequiredRank() {
         return NinjaRank.ACADEMY_STUDENT;
     }
 

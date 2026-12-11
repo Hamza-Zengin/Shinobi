@@ -31,7 +31,7 @@ public class SageModeAbility extends Ability implements Ability.Channeled, Abili
     }
 
     @Override
-    public NinjaRank getRequiredRank() {
+    public NinjaRank getDefaultRequiredRank() {
         return NinjaRank.JONIN;
     }
 

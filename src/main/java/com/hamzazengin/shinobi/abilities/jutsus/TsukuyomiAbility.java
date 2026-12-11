@@ -30,7 +30,7 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
     }
 
     @Override
-    public com.hamzazengin.shinobi.capabilities.NinjaRank getRequiredRank() {
+    public com.hamzazengin.shinobi.capabilities.NinjaRank getDefaultRequiredRank() {
         return com.hamzazengin.shinobi.capabilities.NinjaRank.JONIN;
     }
 

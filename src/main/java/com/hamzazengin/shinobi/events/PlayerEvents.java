@@ -15,6 +15,7 @@ import com.hamzazengin.shinobi.capabilities.NinjaMission;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.NarutoEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
+import com.hamzazengin.shinobi.entity.jutsuprojectile.BoneShrapnelEntity;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.RogueNinjaEntity;
 import com.hamzazengin.shinobi.item.NarutoItems;
@@ -566,7 +567,8 @@ public class PlayerEvents {
 
             amount = applyRankUnarmedDamageBonus(amount, attackerRank, isMainHandEmpty, isDirectMelee);
 
-            if (isKaguyaDamageBoosted(attackerData.getClan(), isDirectMelee, attackerData.getActiveHandJutsu())) {
+            if (isKaguyaDamageBoosted(attackerData.getClan(), isDirectMelee, attackerData.getActiveHandJutsu())
+                    || (KAGUYA_CLAN_ID.equals(attackerData.getClan()) && directEntity instanceof BoneShrapnelEntity)) {
                 amount *= 1.20F;
             }
 
@@ -702,8 +704,8 @@ public class PlayerEvents {
         }
         if (distance < 9.0D) {
             distance *= 0.3D;
-        } else if (distance > 3.0D) {
-            distance = Math.max(0.0D, (distance - 5.0D) * 0.6D);
+        } else {
+            distance = 2.7D + (distance - 9.0D) * 0.6D;
         }
         distance = applyArmorFallReduction(distance, NarutoArmorItem.getTotalFallDamageReduction(player));
         NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);

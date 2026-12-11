@@ -63,12 +63,12 @@ public class ServerAbilityChannelPacket implements CustomPacketPayload {
     }
 
     public static void encode(ServerAbilityChannelPacket msg, FriendlyByteBuf outBuffer) {
-        outBuffer.writeIdentifier(msg.abilityId);
+        outBuffer.writeUtf(msg.abilityId != null ? msg.abilityId.toString() : "", 256);
         outBuffer.writeInt(msg.status != null ? msg.status.ordinal() : -1);
     }
 
     public static ServerAbilityChannelPacket decode(FriendlyByteBuf inBuffer) {
-        Identifier id = inBuffer.readIdentifier();
+        Identifier id = Identifier.tryParse(inBuffer.readUtf(256));
         int ordinal = inBuffer.readInt();
         ChannelStatus[] values = ChannelStatus.values();
         ChannelStatus status = (ordinal >= 0 && ordinal < values.length) ? values[ordinal] : null;

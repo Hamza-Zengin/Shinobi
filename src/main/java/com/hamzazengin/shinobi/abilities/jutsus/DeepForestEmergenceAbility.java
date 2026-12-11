@@ -47,7 +47,7 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
     }
 
     @Override
-    public NinjaRank getRequiredRank() {
+    public NinjaRank getDefaultRequiredRank() {
         return NinjaRank.JONIN;
     }
 

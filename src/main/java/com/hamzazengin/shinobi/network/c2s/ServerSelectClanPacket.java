@@ -41,11 +41,11 @@ public class ServerSelectClanPacket implements CustomPacketPayload {
     }
 
     public static void encode(ServerSelectClanPacket msg, FriendlyByteBuf outBuffer) {
-        outBuffer.writeIdentifier(msg.clanId);
+        outBuffer.writeUtf(msg.clanId != null ? msg.clanId.toString() : "", 256);
     }
 
     public static ServerSelectClanPacket decode(FriendlyByteBuf inBuffer) {
-        Identifier clanId = inBuffer.readIdentifier();
+        Identifier clanId = Identifier.tryParse(inBuffer.readUtf(256));
         return new ServerSelectClanPacket(clanId);
     }
 
