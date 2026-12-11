@@ -10,7 +10,7 @@
 
 ## Highlights
 
-- **47 Data-Driven Jutsus** — Hand-seal combos, chakra & stamina mechanics, elemental affinities, and customizable JSON balance definitions (`data/shinobi/jutsus/`).
+- **48 Data-Driven Jutsus** — Hand-seal combos, chakra & stamina mechanics, elemental affinities, and customizable JSON balance definitions (`data/shinobi/jutsus/`).
 - **7 Ninja Clan Bloodlines** — Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya, and Wandering Shinobi.
 - **3D Weapons & Tactical Gear** — Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Explosive Kunai, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa, ANBU Tantō, headbands, and tactical armors.
 - **World Generation & Missions** — 5 hidden villages, 5 iconic landmarks, rogue shinobi & boss encounters, and rank-based mission progression.

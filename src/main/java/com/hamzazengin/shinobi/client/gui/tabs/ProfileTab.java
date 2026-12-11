@@ -170,7 +170,7 @@ public class ProfileTab implements NinjaMenuTab {
         int rightColX = x + halfW + 10;
 
         float chakraExp = ninjaData.getChakraExp();
-        float cNeededExp = baseChakra < 150.0f ? (30.0f + (baseChakra - 100.0f) * 0.50f) : (55.0f + (baseChakra - 150.0f) * 1.10f);
+        float cNeededExp = com.hamzazengin.shinobi.capabilities.ChakraStaminaLogic.getRequiredChakraExp(baseChakra);
         Component cExpVal = baseChakra >= 1000.0f
                 ? Component.translatable("shinobi.gui.menu.profile.max_stat", 1000).withStyle(ChatFormatting.GREEN)
                 : Component.literal(formatExpProgress(chakraExp, cNeededExp)).withStyle(ChatFormatting.WHITE);
@@ -178,7 +178,7 @@ public class ProfileTab implements NinjaMenuTab {
         graphics.text(font, cExpVal, x + halfW - font.width(cExpVal), y, 0xFFFFFFFF);
 
         float staminaExp = ninjaData.getStaminaExp();
-        float sNeededExp = 50.0f + (baseStamina - 100.0f) * 1.10f;
+        float sNeededExp = com.hamzazengin.shinobi.capabilities.ChakraStaminaLogic.getRequiredStaminaExp(baseStamina);
         Component sExpVal = baseStamina >= 800.0f
                 ? Component.translatable("shinobi.gui.menu.profile.max_stat", 800).withStyle(ChatFormatting.GREEN)
                 : Component.literal(formatExpProgress(staminaExp, sNeededExp)).withStyle(ChatFormatting.WHITE);

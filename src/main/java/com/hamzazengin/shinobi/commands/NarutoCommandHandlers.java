@@ -24,7 +24,7 @@ import java.util.Collection;
 import java.util.Locale;
 
 /**
- * Execution handlers for {@code /naruto} subcommands, extracted from {@link NarutoCommands}.
+ * Execution handlers for {@code /shinobi} subcommands, extracted from {@link NarutoCommands}.
  */
 final class NarutoCommandHandlers {
 

@@ -10,7 +10,7 @@
 
 ## Öne Çıkan Özellikler
 
-- **47 Veri Odaklı Jutsu** — El mührü kombinasyonları, çakra ve dayanıklılık mekanikleri, element yatkınlıkları ve JSON tabanlı denge tanımları (`data/shinobi/jutsus/`).
+- **48 Veri Odaklı Jutsu** — El mührü kombinasyonları, çakra ve dayanıklılık mekanikleri, element yatkınlıkları ve JSON tabanlı denge tanımları (`data/shinobi/jutsus/`).
 - **7 Ninja Klanı** — Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya ve Gezgin Shinobi.
 - **3B Silahlar ve Taktik Ekipman** — Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Patlayıcı Kunai, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa, ANBU Tantō, alın koruyucular ve taktik zırhlar.
 - **Dünya Üretimi ve Görevler** — 5 gizli köy, 5 ikonik anıt, kaçak shinobi ve boss karşılaşmaları, rütbe tabanlı görev sistemi.

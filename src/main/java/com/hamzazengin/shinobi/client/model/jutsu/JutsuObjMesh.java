@@ -62,15 +62,7 @@ public final class JutsuObjMesh {
         if (location == null) {
             return EMPTY;
         }
-        JutsuObjMesh cached = CACHE.get(location);
-        if (cached != null) {
-            return cached;
-        }
-        JutsuObjMesh loaded = loadFromResourceManager(location);
-        if (loaded != EMPTY) {
-            CACHE.put(location, loaded);
-        }
-        return loaded;
+        return CACHE.computeIfAbsent(location, JutsuObjMesh::loadFromResourceManager);
     }
 
     public static void clearCache() {

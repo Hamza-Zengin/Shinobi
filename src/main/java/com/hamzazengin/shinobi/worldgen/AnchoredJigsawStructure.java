@@ -397,6 +397,18 @@ public class AnchoredJigsawStructure extends Structure {
         int maxClearY = Math.min(worldMaxY - 1, pieceBox.maxY() + OVERHEAD_CLEAR_HEIGHT);
 
         if (baseYs != null && x0 <= x1 && z0 <= z1) {
+            java.util.List<StructurePiece> overheadPieces = new java.util.ArrayList<>();
+            for (StructurePiece other : pieces.pieces()) {
+                if (other == currentPiece) {
+                    continue;
+                }
+                BoundingBox b = other.getBoundingBox();
+                if (b.maxX() >= x0 && b.minX() <= x1
+                        && b.maxZ() >= z0 && b.minZ() <= z1
+                        && b.maxY() >= pieceBox.maxY() + 1 && b.minY() <= maxClearY) {
+                    overheadPieces.add(other);
+                }
+            }
             for (int x = x0; x <= x1; x++) {
                 int xi = x - x0;
                 for (int z = z0; z <= z1; z++) {
@@ -405,7 +417,7 @@ public class AnchoredJigsawStructure extends Structure {
                         continue;
                     }
                     for (int y = pieceBox.maxY() + 1; y <= maxClearY; y++) {
-                        if (isInsideOtherPiece(pieces, currentPiece, x, y, z)) {
+                        if (!overheadPieces.isEmpty() && isInsideOtherPiece(overheadPieces, currentPiece, x, y, z)) {
                             continue;
                         }
                         BlockState state = level.getBlockState(cursor.set(x, y, z));
@@ -486,7 +498,15 @@ public class AnchoredJigsawStructure extends Structure {
                                       int x,
                                       int y,
                                       int z) {
-        for (StructurePiece other : pieces.pieces()) {
+        return isInsideOtherPiece(pieces.pieces(), currentPiece, x, y, z);
+    }
+
+    static boolean isInsideOtherPiece(java.util.List<StructurePiece> pieces,
+                                      StructurePiece currentPiece,
+                                      int x,
+                                      int y,
+                                      int z) {
+        for (StructurePiece other : pieces) {
             if (other == currentPiece) {
                 continue;
             }
@@ -579,6 +599,10 @@ public class AnchoredJigsawStructure extends Structure {
                 || state.is(Blocks.COCOA)
                 || state.is(Blocks.MOSS_CARPET)
                 || state.is(Blocks.BAMBOO);
+    }
+
+    public static void clearSkyBridgeCache() {
+        SKY_BRIDGE_CACHE.clear();
     }
 
     private static boolean isSkyBridgeElement(StructurePoolElement element) {
