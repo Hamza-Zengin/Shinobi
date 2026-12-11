@@ -9,6 +9,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -48,6 +49,7 @@ public class TemporaryLightManagerTest {
         private final Map<BlockPos, BlockState> blocks = new HashMap<>();
         private final Map<BlockPos, BlockEntity> blockEntities = new HashMap<>();
         private long gameTime = 0L;
+        private boolean loaded = true;
 
         FakeLightWorld(ResourceKey<Level> dimension) {
             this.dimension = dimension;
@@ -55,6 +57,10 @@ public class TemporaryLightManagerTest {
 
         void setGameTime(long gameTime) {
             this.gameTime = gameTime;
+        }
+
+        void setLoaded(boolean loaded) {
+            this.loaded = loaded;
         }
 
         void putBlock(BlockPos pos, BlockState state) {
@@ -74,6 +80,11 @@ public class TemporaryLightManagerTest {
         @Override
         public boolean isInWorldBounds(BlockPos pos) {
             return pos.getY() >= -64 && pos.getY() < 320;
+        }
+
+        @Override
+        public boolean isLoaded(BlockPos pos) {
+            return this.loaded;
         }
 
         @Override
@@ -259,5 +270,35 @@ public class TemporaryLightManagerTest {
         assertDoesNotThrow(() -> TemporaryLightManager.onServerTick(null));
         assertDoesNotThrow(() -> TemporaryLightManager.onServerStopping(null));
         assertDoesNotThrow(() -> TemporaryLightManager.clearAll((MinecraftServer) null));
+    }
+
+    @Test
+    @DisplayName("Expired temporary lights in unloaded chunks are queued in PENDING_RESTORES and restored on chunk reload")
+    void testDeferredRestoreOnChunkUnloadAndFlushOnReload() {
+        FakeLightWorld world = new FakeLightWorld(Level.OVERWORLD);
+        BlockPos pos = new BlockPos(20, 72, -15);
+        world.putBlock(pos, Blocks.AIR.defaultBlockState());
+        world.setGameTime(10L);
+
+        assertTrue(TemporaryLightManager.placeTemporaryLight(world, pos, 100));
+        assertEquals(1, TemporaryLightManager.getActiveLightCount());
+        assertEquals(0, TemporaryLightManager.getPendingRestoreCount());
+        assertTrue(world.getBlockState(pos).is(Blocks.LIGHT));
+
+        // Simulate chunk unload before expiry
+        world.setLoaded(false);
+        world.setGameTime(110L);
+        TemporaryLightManager.tickLevel(world);
+
+        assertEquals(0, TemporaryLightManager.getActiveLightCount());
+        assertEquals(1, TemporaryLightManager.getPendingRestoreCount());
+        assertTrue(world.getBlockState(pos).is(Blocks.LIGHT));
+
+        // Simulate chunk reload
+        world.setLoaded(true);
+        TemporaryLightManager.flushPendingRestoresForChunk(world, ChunkPos.containing(pos));
+
+        assertEquals(0, TemporaryLightManager.getPendingRestoreCount());
+        assertEquals(Blocks.AIR.defaultBlockState(), world.getBlockState(pos));
     }
 }

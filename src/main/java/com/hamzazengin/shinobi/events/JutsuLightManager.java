@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -26,6 +28,7 @@ import javax.annotation.Nullable;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -43,6 +46,10 @@ public class JutsuLightManager {
     public static final int MIN_MOVE_MANHATTAN = 2;
     public static final int MIN_MOVE_INTERVAL_TICKS = 3;
     public static final int DEFAULT_TTL_TICKS = 4;
+    public static final int MAX_PENDING_RESTORES = 2048;
+
+    private record PendingRestoreKey(ResourceKey<Level> dimension, ChunkPos chunkPos) {
+    }
 
     static final class LightEntry {
         final UUID sourceId;
@@ -64,6 +71,7 @@ public class JutsuLightManager {
     }
 
     static final Map<UUID, LightEntry> ACTIVE_LIGHTS = new ConcurrentHashMap<>();
+    static final Map<PendingRestoreKey, Set<BlockPos>> PENDING_RESTORES = new ConcurrentHashMap<>();
 
     public static int resolveLightLevelForVisualType(int visualType) {
         return switch (visualType) {
@@ -149,8 +157,17 @@ public class JutsuLightManager {
         return !ACTIVE_LIGHTS.isEmpty();
     }
 
+    public static int getPendingRestoreCount() {
+        int total = 0;
+        for (Set<BlockPos> chunkSet : PENDING_RESTORES.values()) {
+            total += chunkSet.size();
+        }
+        return total;
+    }
+
     public static void clearAllTrackingStateForTest() {
         ACTIVE_LIGHTS.clear();
+        PENDING_RESTORES.clear();
     }
 
     static void trackForTest(UUID sourceId, ResourceKey<Level> dimension, BlockPos pos, int lightLevel,
@@ -190,6 +207,7 @@ public class JutsuLightManager {
         LightEntry existing = ACTIVE_LIGHTS.get(sourceId);
         if (existing == null) {
             if (placeLightBlock(serverLevel, immutablePos, clampedLevel)) {
+                cancelPendingRestore(dimension, immutablePos);
                 ACTIVE_LIGHTS.put(sourceId, new LightEntry(
                         sourceId, dimension, immutablePos, clampedLevel, currentTick, expiresAtTick));
             }
@@ -206,6 +224,7 @@ public class JutsuLightManager {
         if (shouldMove) {
             removeLightAt(server, existing.dimension, existing.pos, serverLevel);
             if (placeLightBlock(serverLevel, immutablePos, clampedLevel)) {
+                cancelPendingRestore(dimension, immutablePos);
                 existing.dimension = dimension;
                 existing.pos = immutablePos;
                 existing.lightLevel = clampedLevel;
@@ -247,6 +266,55 @@ public class JutsuLightManager {
         }
     }
 
+    private static void queuePendingRestore(ResourceKey<Level> dimension, BlockPos pos) {
+        if (dimension == null || pos == null) {
+            return;
+        }
+        if (getPendingRestoreCount() >= MAX_PENDING_RESTORES) {
+            return;
+        }
+        BlockPos immutablePos = pos.immutable();
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, ChunkPos.containing(immutablePos));
+        PENDING_RESTORES.computeIfAbsent(chunkKey, k -> ConcurrentHashMap.newKeySet()).add(immutablePos);
+    }
+
+    private static void cancelPendingRestore(ResourceKey<Level> dimension, BlockPos pos) {
+        if (PENDING_RESTORES.isEmpty() || dimension == null || pos == null) {
+            return;
+        }
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, ChunkPos.containing(pos));
+        PENDING_RESTORES.computeIfPresent(chunkKey, (k, chunkSet) -> {
+            chunkSet.remove(pos);
+            return chunkSet.isEmpty() ? null : chunkSet;
+        });
+    }
+
+    public static void flushPendingRestoresForChunk(@Nullable ServerLevel level, @Nullable ChunkPos chunkPos) {
+        if (level == null || chunkPos == null || PENDING_RESTORES.isEmpty()) {
+            return;
+        }
+        PendingRestoreKey chunkKey = new PendingRestoreKey(level.dimension(), chunkPos);
+        Set<BlockPos> pending = PENDING_RESTORES.remove(chunkKey);
+        if (pending == null || pending.isEmpty()) {
+            return;
+        }
+        for (BlockPos pos : pending) {
+            if (!clearLightBlock(level, pos) && level.isInWorldBounds(pos) && !level.isLoaded(pos)) {
+                queuePendingRestore(level.dimension(), pos);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (event == null || PENDING_RESTORES.isEmpty()) {
+            return;
+        }
+        if (event.getLevel() instanceof ServerLevel serverLevel && !serverLevel.isClientSide()) {
+            flushPendingRestoresForChunk(serverLevel, event.getChunk().getPos());
+        }
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         if (ACTIVE_LIGHTS.isEmpty()) {
@@ -255,11 +323,20 @@ public class JutsuLightManager {
         MinecraftServer server = event.getServer();
         long currentTick = server.getTickCount();
 
+        ResourceKey<Level> cachedDim = null;
+        ServerLevel cachedLevel = null;
         Iterator<Map.Entry<UUID, LightEntry>> it = ACTIVE_LIGHTS.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<UUID, LightEntry> mapEntry = it.next();
             LightEntry entry = mapEntry.getValue();
-            ServerLevel level = server.getLevel(entry.dimension);
+            ServerLevel level;
+            if (entry.dimension.equals(cachedDim)) {
+                level = cachedLevel;
+            } else {
+                level = server.getLevel(entry.dimension);
+                cachedDim = entry.dimension;
+                cachedLevel = level;
+            }
             boolean expired = isEntryExpired(currentTick, entry.expiresAtTick);
             boolean sourceMissingOrDead = level == null;
 
@@ -271,8 +348,9 @@ public class JutsuLightManager {
             }
 
             if (expired || sourceMissingOrDead) {
-                if (level != null) {
-                    clearLightBlock(level, entry.pos);
+                if (level != null && !clearLightBlock(level, entry.pos)
+                        && level.isInWorldBounds(entry.pos) && !level.isLoaded(entry.pos)) {
+                    queuePendingRestore(entry.dimension, entry.pos);
                 }
                 it.remove();
             }
@@ -281,7 +359,7 @@ public class JutsuLightManager {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
-        if (ACTIVE_LIGHTS.isEmpty()) {
+        if (ACTIVE_LIGHTS.isEmpty() && PENDING_RESTORES.isEmpty()) {
             return;
         }
         MinecraftServer server = event.getServer();
@@ -289,6 +367,15 @@ public class JutsuLightManager {
             removeLightAt(server, entry.dimension, entry.pos, null);
         }
         ACTIVE_LIGHTS.clear();
+        for (Map.Entry<PendingRestoreKey, Set<BlockPos>> chunkEntry : PENDING_RESTORES.entrySet()) {
+            ServerLevel level = server != null ? server.getLevel(chunkEntry.getKey().dimension()) : null;
+            if (level != null) {
+                for (BlockPos pos : chunkEntry.getValue()) {
+                    clearLightBlock(level, pos);
+                }
+            }
+        }
+        PENDING_RESTORES.clear();
     }
 
     private static boolean placeLightBlock(ServerLevel level, BlockPos pos, int lightLevel) {
@@ -321,8 +408,9 @@ public class JutsuLightManager {
         if (targetLevel == null && fallbackLevel != null && fallbackLevel.dimension().equals(dimension)) {
             targetLevel = fallbackLevel;
         }
-        if (targetLevel != null) {
-            clearLightBlock(targetLevel, pos);
+        if (targetLevel != null && !clearLightBlock(targetLevel, pos)
+                && targetLevel.isInWorldBounds(pos) && !targetLevel.isLoaded(pos)) {
+            queuePendingRestore(dimension, pos);
         }
     }
 
@@ -335,13 +423,14 @@ public class JutsuLightManager {
         return Blocks.AIR.defaultBlockState();
     }
 
-    private static void clearLightBlock(ServerLevel level, BlockPos pos) {
+    private static boolean clearLightBlock(ServerLevel level, BlockPos pos) {
         if (!level.isInWorldBounds(pos) || !level.isLoaded(pos)) {
-            return;
+            return false;
         }
         BlockState current = level.getBlockState(pos);
         if (current.is(Blocks.LIGHT)) {
-            level.setBlock(pos, resolveRestoredStateAfterLight(current), Block.UPDATE_CLIENTS);
+            return level.setBlock(pos, resolveRestoredStateAfterLight(current), Block.UPDATE_CLIENTS);
         }
+        return true;
     }
 }

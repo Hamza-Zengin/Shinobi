@@ -15,6 +15,7 @@ import com.hamzazengin.shinobi.item.NarutoItems;
 import com.hamzazengin.shinobi.registries.NarutoRegistries;
 import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -923,6 +924,7 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         super.addAdditionalSaveData(output);
         output.putBoolean("DuelActive", this.duelActive);
         output.putInt("SusanooStage", this.susanooStage);
+        output.store("Participants", UUIDUtil.CODEC.listOf(), List.copyOf(this.participantUuids));
     }
 
     @Override
@@ -936,6 +938,8 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         this.entityData.set(DATA_DUEL_ACTIVE, this.duelActive);
         this.setSusanooStage(loadedStage);
         this.bossEvent.setVisible(this.duelActive);
+        this.participantUuids.clear();
+        input.read("Participants", UUIDUtil.CODEC.listOf()).ifPresent(this.participantUuids::addAll);
     }
 
     @Override
@@ -958,6 +962,7 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
             }
 
             this.bossEvent.removeAllPlayers();
+            this.trackingPlayers.clear();
 
             Component victoryMsg = Component.translatable("entity.shinobi.uchiha_boss.victory")
                     .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
@@ -984,5 +989,12 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
                     20, 0.6D, 0.7D, 0.6D, 0.18D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        this.trackingPlayers.clear();
+        this.bossEvent.removeAllPlayers();
+        super.remove(reason);
     }
 }
