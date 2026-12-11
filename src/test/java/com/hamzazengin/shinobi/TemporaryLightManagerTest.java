@@ -296,7 +296,7 @@ public class TemporaryLightManagerTest {
 
         // Simulate chunk reload
         world.setLoaded(true);
-        TemporaryLightManager.flushPendingRestoresForChunk(world, new ChunkPos(pos));
+        TemporaryLightManager.flushPendingRestoresForChunk(world, ChunkPos.containing(pos));
 
         assertEquals(0, TemporaryLightManager.getPendingRestoreCount());
         assertEquals(Blocks.AIR.defaultBlockState(), world.getBlockState(pos));

@@ -328,7 +328,7 @@ public final class TemporaryLightManager {
             return;
         }
         BlockPos immutablePos = pos.immutable();
-        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, new ChunkPos(immutablePos));
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, ChunkPos.containing(immutablePos));
         PENDING_RESTORES.computeIfAbsent(chunkKey, k -> new ConcurrentHashMap<>())
                 .putIfAbsent(immutablePos, originalState);
     }
@@ -337,7 +337,7 @@ public final class TemporaryLightManager {
         if (PENDING_RESTORES.isEmpty() || dimension == null || pos == null) {
             return;
         }
-        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, new ChunkPos(pos));
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, ChunkPos.containing(pos));
         PENDING_RESTORES.computeIfPresent(chunkKey, (k, chunkMap) -> {
             chunkMap.remove(pos);
             return chunkMap.isEmpty() ? null : chunkMap;

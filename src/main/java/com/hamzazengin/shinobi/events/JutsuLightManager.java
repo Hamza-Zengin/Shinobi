@@ -274,7 +274,7 @@ public class JutsuLightManager {
             return;
         }
         BlockPos immutablePos = pos.immutable();
-        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, new ChunkPos(immutablePos));
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, ChunkPos.containing(immutablePos));
         PENDING_RESTORES.computeIfAbsent(chunkKey, k -> ConcurrentHashMap.newKeySet()).add(immutablePos);
     }
 
@@ -282,7 +282,7 @@ public class JutsuLightManager {
         if (PENDING_RESTORES.isEmpty() || dimension == null || pos == null) {
             return;
         }
-        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, new ChunkPos(pos));
+        PendingRestoreKey chunkKey = new PendingRestoreKey(dimension, ChunkPos.containing(pos));
         PENDING_RESTORES.computeIfPresent(chunkKey, (k, chunkSet) -> {
             chunkSet.remove(pos);
             return chunkSet.isEmpty() ? null : chunkSet;
