@@ -15,7 +15,7 @@
 | **3** | [Jutsular ve Savaş Sistemi](03-jutsular-ve-savas.md) | Jutsu Çarkı, 48 Jutsunun tam listesi, Ustalık (Mastery), Element kombinasyonları ve 4 Kuchiyose çağırması. |
 | **4** | [Eşyalar, Silahlar, Zırhlar ve Tarifler](04-esya-silah-zirh-ve-tarifler.md) | Çakra Metali, 14 silah, tüketilebilirler, parşömenler, kademeli zırhlar, 16 blok ve ASCII 3×3 crafting tarifleri. |
 | **5** | [Dünya Yapıları, NPC'ler ve Bosslar](05-dunya-yapilar-ve-bosslar.md) | 5 Büyük Köy, 5 Özel Yapı, köy tüccarları, kaçak ninjalar ve 4 Boss savaş taktikleri. |
-| **6** | [Komutlar, Ayarlar ve SSS](06-komutlar-ayarlar-ve-sss.md) | `/naruto` yönetici komutları, `/gamerule`, sunucu/istemci yapılandırmaları ve Sıkça Sorulan Sorular. |
+| **6** | [Komutlar, Ayarlar ve SSS](06-komutlar-ayarlar-ve-sss.md) | `/shinobi` yönetici komutları, `/gamerule`, sunucu/istemci yapılandırmaları ve Sıkça Sorulan Sorular. |
 
 ---
 

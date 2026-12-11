@@ -6,19 +6,19 @@ Bu bölüm sunucu yöneticileri, tek oyunculu test yapanlar ve yeni başlayanlar
 
 ## Yönetici (OP) Komutları
 
-Tüm `/naruto` komutları yönetici (Gamemaster / OP seviye 2+) yetkisi gerektirir:
+Tüm `/shinobi` komutları yönetici (Gamemaster / OP seviye 2+) yetkisi gerektirir:
 
 | Komut | Açıklama |
 | --- | --- |
-| `/naruto stats [hedef]` | Oyuncunun klan, rütbe, çakra, kondisyon ve istatistik özetini gösterir. |
-| `/naruto chakra <get\|set\|add\|max> [miktar] [hedef]` | Çakra değerini okur, ayarlar, ekler veya maksimuma çıkarır. |
-| `/naruto stamina <get\|set\|add\|max> [miktar] [hedef]` | Kondisyon (Stamina) değerini yönetir. |
-| `/naruto clan <list\|get\|set\|unlock> [klan] [hedef]` | Klan listeler, atar veya mühürlü klan kilidini açar (`unlock`). |
-| `/naruto rank <list\|get\|set> [rütbe] [hedef]` | Shinobi rütbesini görüntüler veya değiştirir. |
-| `/naruto jutsu <list\|cast\|unlock\|lock> <jutsuId\|all> [hedef]` | Belirli bir jutsuyu veya tümünü (`all`) açar, kilitler ya da kullanır. |
-| `/naruto mastery <get\|set\|add> <hedef> <jutsu> [miktar]` | Jutsu ustalık puanını düzenler. |
-| `/naruto mission <assign\|complete\|reset> <hedef> [görevId]` | Oyuncuya görev atar, tamamlar veya sıfırlar. |
-| `/naruto reset [hedef]` | Oyuncunun tüm Shinobi ilerlemesini sıfırlar. |
+| `/shinobi stats [hedef]` | Oyuncunun klan, rütbe, çakra, kondisyon ve istatistik özetini gösterir. |
+| `/shinobi chakra <get\|set\|add\|max> [miktar] [hedef]` | Çakra değerini okur, ayarlar, ekler veya maksimuma çıkarır. |
+| `/shinobi stamina <get\|set\|add\|max> [miktar] [hedef]` | Kondisyon (Stamina) değerini yönetir. |
+| `/shinobi clan <list\|get\|set\|unlock> [klan] [hedef]` | Klan listeler, atar veya mühürlü klan kilidini açar (`unlock`). |
+| `/shinobi rank <list\|get\|set> [rütbe] [hedef]` | Shinobi rütbesini görüntüler veya değiştirir. |
+| `/shinobi jutsu <list\|cast\|unlock\|lock> <jutsuId\|all> [hedef]` | Belirli bir jutsuyu veya tümünü (`all`) açar, kilitler ya da kullanır. |
+| `/shinobi mastery <get\|set\|add> <hedef> <jutsu> [miktar]` | Jutsu ustalık puanını düzenler. |
+| `/shinobi mission <assign\|complete\|reset> <hedef> [görevId]` | Oyuncuya görev atar, tamamlar veya sıfırlar. |
+| `/shinobi reset [hedef]` | Oyuncunun tüm Shinobi ilerlemesini sıfırlar. |
 
 ---
 
@@ -45,7 +45,7 @@ Jutsuların, Patlayıcı Kunai'lerin ve Kağıt Bombaların blokları kırmasın
 ### 1. Klanımı yanlış seçtim, nasıl değiştirebilirim?
 Normal şartlarda klanlar mühürlenir. Değiştirmek için iki yol vardır:
 - Hayatta kalma modunda **Kage: Şinobi Barışının Koruyucusu** görevini tamamlayarak **Klan Yeniden Doğuş Parşömeni** (*Clan Rebirth Scroll*) kazanıp sağ tıklayın.
-- Yönetici yetkiniz varsa `/naruto clan unlock <oyuncu>` komutunu kullanın.
+- Yönetici yetkiniz varsa `/shinobi clan unlock <oyuncu>` komutunu kullanın.
 
 ### 2. Bazı jutsuları neden kullanamıyorum (ör. Amaterasu, Kirin, Shinra Tensei)?
 Bu jutsular `100`'den fazla çakra ister (*Kirin* `130`, *Susanoo: Yoroi* `140`, *Amaterasu* `150`, *Shinra Tensei* `160`). Başlangıç çakranız `100` olduğu için önce **Eğitim Kuklası** ve diğer jutsularla seviye atlayarak, rütbe yükselterek veya **Kage Şapkası (`+60`)** takarak maksimum çakranızı yükseltmelisiniz.

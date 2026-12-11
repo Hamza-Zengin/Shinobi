@@ -66,6 +66,17 @@ public final class ChakraStaminaLogic {
         return total;
     }
 
+    public static float getRequiredChakraExp(float baseMaxChakra) {
+        if (baseMaxChakra < 150.0f) {
+            return Math.max(1.0f, 30.0f + (baseMaxChakra - 100.0f) * 0.50f);
+        }
+        return Math.max(1.0f, 55.0f + (baseMaxChakra - 150.0f) * 1.10f);
+    }
+
+    public static float getRequiredStaminaExp(float baseMaxStamina) {
+        return Math.max(1.0f, 50.0f + (baseMaxStamina - 100.0f) * 1.10f);
+    }
+
     public static void addChakraExp(NinjaData data, float amount) {
         if (amount <= 0f) {
             return;
@@ -78,12 +89,7 @@ public final class ChakraStaminaLogic {
         }
         float exp = data.getChakraExp() + amount;
         while (baseMax < cap) {
-            float neededExp;
-            if (baseMax < 150.0f) {
-                neededExp = Math.max(1.0f, 30.0f + (baseMax - 100.0f) * 0.50f);
-            } else {
-                neededExp = Math.max(1.0f, 55.0f + (baseMax - 150.0f) * 1.10f);
-            }
+            float neededExp = getRequiredChakraExp(baseMax);
             if (exp < neededExp) {
                 break;
             }
@@ -112,7 +118,7 @@ public final class ChakraStaminaLogic {
         }
         float exp = data.getStaminaExp() + amount;
         while (baseMax < cap) {
-            float neededExp = Math.max(1.0f, 50.0f + (baseMax - 100.0f) * 1.10f);
+            float neededExp = getRequiredStaminaExp(baseMax);
             if (exp < neededExp) {
                 break;
             }

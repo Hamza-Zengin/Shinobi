@@ -59,6 +59,9 @@ public class FirstPersonJutsuRenderer {
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level == null || mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
             return;
@@ -69,6 +72,14 @@ public class FirstPersonJutsuRenderer {
         }
 
         INinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
+        String activeHandJutsu = ninjaData.getActiveHandJutsu();
+        if (activeHandJutsu == null || activeHandJutsu.isEmpty()
+                || (!"chidori".equalsIgnoreCase(activeHandJutsu)
+                && !"rasengan".equalsIgnoreCase(activeHandJutsu)
+                && !"chakra_scalpel".equalsIgnoreCase(activeHandJutsu))) {
+            return;
+        }
+
         initModelsIfNeeded();
         if (rasenganModel == null || chidoriModel == null || scalpelModel == null) {
             return;
@@ -79,11 +90,8 @@ public class FirstPersonJutsuRenderer {
         float ageInTicks = player.tickCount + partialTicks;
         PoseStack poseStack = event.getPoseStack();
         SubmitNodeCollector submitNodeCollector = event.getSubmitNodeCollector();
-        InteractionHand hand = event.getHand();
-
-        boolean isMainHand = hand == InteractionHand.MAIN_HAND;
-        HumanoidArm arm = isMainHand ? player.getMainArm() : player.getMainArm().getOpposite();
-        String activeHandJutsu = ninjaData.getActiveHandJutsu();
+        boolean isMainHand = true;
+        HumanoidArm arm = player.getMainArm();
 
         // 1. Chidori 3D Lightning Blade on main hand (floating in front of palm)
         if (isMainHand && "chidori".equalsIgnoreCase(activeHandJutsu)) {

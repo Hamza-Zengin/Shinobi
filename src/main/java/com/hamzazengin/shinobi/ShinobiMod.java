@@ -100,6 +100,7 @@ public class ShinobiMod {
         ServerSecurityValidator.resetRateLimits();
         PlayerEvents.clearAllPlayerCaches();
         TemporaryLightManager.clearAll(server);
+        com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
         if (event != null) {
             JutsuLightManager.onServerStopping(event);
         }

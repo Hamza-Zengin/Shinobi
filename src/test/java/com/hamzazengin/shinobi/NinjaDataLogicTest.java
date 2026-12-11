@@ -1152,7 +1152,7 @@ public class NinjaDataLogicTest {
         assertFalse(NinjaData.isClanRestrictedJutsu(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "rasengan")));
 
-        // Explicitly unlocking via command (/naruto jutsu unlock) allows non-Nara / Academy Student to see & use it
+        // Explicitly unlocking via command (/shinobi jutsu unlock) allows non-Nara / Academy Student to see & use it
         NinjaData unlockedNonNara = new NinjaData(true);
         unlockedNonNara.setRank("ACADEMY_STUDENT");
         unlockedNonNara.setClan(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha"));

@@ -52,7 +52,7 @@ Yeni bir hayatta kalma dünyasına girdiğinizde sırasıyla şu adımları izle
 Oyuna **Akademi Öğrencisi** rütbesiyle başlarsınız. İlk iş olarak **`J`** tuşuna basın ve **Klan** sekmesine geçin.
 - Başlangıçta 7 klandan birini seçebilirsiniz (*Gezgin Shinobi, Uchiha, Hyūga, Uzumaki, Nara, Senju, Kaguya*).
 - > [!WARNING]
-  > Seçtiğiniz klan **kalıcı olarak mühürlenir**! İleride değiştirmek isterseniz nadir bulunan **Klan Yeniden Doğuş Parşömeni** (*Clan Rebirth Scroll*) kullanmanız veya yöneticiden `/naruto clan unlock` istemeniz gerekir.
+  > Seçtiğiniz klan **kalıcı olarak mühürlenir**! İleride değiştirmek isterseniz nadir bulunan **Klan Yeniden Doğuş Parşömeni** (*Clan Rebirth Scroll*) kullanmanız veya yöneticiden `/shinobi clan unlock` istemeniz gerekir.
 - Hangi klanın oyun tarzınıza uyduğunu görmek için [Bölüm 2: Klanlar](02-chakra-stamina-ve-ilerleme.md#7-klan-ve-ozellikleri) tablosuna göz atın.
 
 ### 2. Temel Kaynakları Toplayın

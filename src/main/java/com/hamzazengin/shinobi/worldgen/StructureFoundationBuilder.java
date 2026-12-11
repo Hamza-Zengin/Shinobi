@@ -3,9 +3,13 @@ package com.hamzazengin.shinobi.worldgen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Builds proportional 2x2 corner-first symmetric support pillars, fills foundation columns,
@@ -23,6 +27,8 @@ final class StructureFoundationBuilder {
     static final int PERIMETER_BLEND_RADIUS = 7;
     static final int PERIMETER_BLEND_MAX_DROP = 12;
     static final int PERIMETER_MAX_RADIUS = 10;
+
+    private static final Map<Block, Boolean> ROCKY_SHELL_CACHE = new ConcurrentHashMap<>();
 
     private StructureFoundationBuilder() {
     }
@@ -455,17 +461,20 @@ final class StructureFoundationBuilder {
         if (state == null || state.isAir() || !state.getFluidState().isEmpty()) {
             return false;
         }
-        if (state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.STONE_BRICKS)) {
-            return true;
-        }
-        String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
-        return path.contains("stone")
-                || path.contains("deepslate")
-                || path.contains("blackstone")
-                || path.contains("cobbled")
-                || path.contains("brick")
-                || path.contains("andesite")
-                || path.contains("tuff");
+        return ROCKY_SHELL_CACHE.computeIfAbsent(state.getBlock(), block -> {
+            BlockState def = block.defaultBlockState();
+            if (def.is(BlockTags.BASE_STONE_OVERWORLD) || def.is(BlockTags.STONE_BRICKS)) {
+                return true;
+            }
+            String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+            return path.contains("stone")
+                    || path.contains("deepslate")
+                    || path.contains("blackstone")
+                    || path.contains("cobbled")
+                    || path.contains("brick")
+                    || path.contains("andesite")
+                    || path.contains("tuff");
+        });
     }
 
     static BlockState pickTalusRubbleBlock(int x, int y, int z, BlockState edgeBaseState) {

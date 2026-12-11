@@ -23,7 +23,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Registers the {@code /naruto} administrative Brigadier command tree,
+ * Registers the {@code /shinobi} administrative Brigadier command tree,
  * delegating all business logic to {@link NarutoCommandHandlers}.
  */
 public class NarutoCommands {
@@ -38,10 +38,10 @@ public class NarutoCommands {
     };
 
     public static void register(RegisterCommandsEvent event) {
-        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("naruto")
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("shinobi")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
 
-        // /naruto chakra
+        // /shinobi chakra
         root.then(Commands.literal("chakra")
                 .then(Commands.literal("get")
                         .executes(ctx -> NarutoCommandHandlers.getChakra(ctx.getSource(), singleSelf(ctx.getSource())))
@@ -66,7 +66,7 @@ public class NarutoCommands {
                                 .then(Commands.argument("amount", FloatArgumentType.floatArg(1.0F))
                                         .executes(ctx -> NarutoCommandHandlers.setMaxChakra(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), FloatArgumentType.getFloat(ctx, "amount")))))));
 
-        // /naruto stamina
+        // /shinobi stamina
         root.then(Commands.literal("stamina")
                 .then(Commands.literal("get")
                         .executes(ctx -> NarutoCommandHandlers.getStamina(ctx.getSource(), singleSelf(ctx.getSource())))
@@ -91,7 +91,7 @@ public class NarutoCommands {
                                 .then(Commands.argument("amount", FloatArgumentType.floatArg(1.0F))
                                         .executes(ctx -> NarutoCommandHandlers.setMaxStamina(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), FloatArgumentType.getFloat(ctx, "amount")))))));
 
-        // /naruto clan
+        // /shinobi clan
         root.then(Commands.literal("clan")
                 .then(Commands.literal("list")
                         .executes(ctx -> NarutoCommandHandlers.listClans(ctx.getSource())))
@@ -110,7 +110,7 @@ public class NarutoCommands {
                                 .then(Commands.argument("clan", StringArgumentType.word())
                                         .executes(ctx -> NarutoCommandHandlers.setClan(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), StringArgumentType.getString(ctx, "clan")))))));
 
-        // /naruto rank
+        // /shinobi rank
         root.then(Commands.literal("rank")
                 .then(Commands.literal("list")
                         .executes(ctx -> NarutoCommandHandlers.listRanks(ctx.getSource())))
@@ -125,7 +125,7 @@ public class NarutoCommands {
                                 .then(Commands.argument("rank", StringArgumentType.word())
                                         .executes(ctx -> NarutoCommandHandlers.setRank(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), StringArgumentType.getString(ctx, "rank")))))));
 
-        // /naruto jutsu
+        // /shinobi jutsu
         root.then(Commands.literal("jutsu")
                 .then(Commands.literal("list")
                         .executes(ctx -> NarutoCommandHandlers.listJutsus(ctx.getSource())))
@@ -156,7 +156,7 @@ public class NarutoCommands {
                                 .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
                                         .executes(ctx -> NarutoCommandHandlers.lockJutsu(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu")))))));
 
-        // /naruto mastery
+        // /shinobi mastery
         root.then(Commands.literal("mastery")
                 .then(Commands.literal("get")
                         .then(Commands.argument("jutsu", IdentifierArgument.id()).suggests(JUTSU_SUGGESTIONS)
@@ -181,7 +181,7 @@ public class NarutoCommands {
                                         .then(Commands.argument("amount", IntegerArgumentType.integer(-NinjaMasteryHelper.MAX_MASTERY, NinjaMasteryHelper.MAX_MASTERY))
                                                 .executes(ctx -> NarutoCommandHandlers.addJutsuMastery(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "jutsu"), IntegerArgumentType.getInteger(ctx, "amount"))))))));
 
-        // /naruto stats
+        // /shinobi stats
         root.then(Commands.literal("stats")
                 .executes(ctx -> NarutoCommandHandlers.getFullStats(ctx.getSource(), singleSelf(ctx.getSource())))
                 .then(Commands.literal("get")
@@ -191,13 +191,13 @@ public class NarutoCommands {
                 .then(Commands.argument("targets", EntityArgument.players())
                         .executes(ctx -> NarutoCommandHandlers.getFullStats(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))));
 
-        // /naruto reset
+        // /shinobi reset
         root.then(Commands.literal("reset")
                 .executes(ctx -> NarutoCommandHandlers.resetData(ctx.getSource(), singleSelf(ctx.getSource())))
                 .then(Commands.argument("targets", EntityArgument.players())
                         .executes(ctx -> NarutoCommandHandlers.resetData(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))));
 
-        // /naruto mission
+        // /shinobi mission
         root.then(Commands.literal("mission")
                 .then(Commands.literal("assign")
                         .then(Commands.argument("missionId", StringArgumentType.word())
