@@ -101,7 +101,8 @@ public class BoneDanceAbility extends Ability implements Ability.Cooldown {
                         Ability.getScaledDurationTicks(65, mastery, 0.60D), player.getYRot());
         boneForest.setCasterUUID(player.getUUID());
         float boneDamage = this.getDamage(ninjaData);
-        if (ninjaData != null && com.hamzazengin.shinobi.events.PlayerEvents.KAGUYA_CLAN_ID.equals(ninjaData.getClan())) {
+        if (ninjaData != null && com.hamzazengin.shinobi.events.PlayerEvents.isKaguyaDamageBoosted(
+                ninjaData.getClan(), false, "bone_dance")) {
             boneDamage *= 1.20F;
         }
         boneForest.setEffectDamage(boneDamage);
