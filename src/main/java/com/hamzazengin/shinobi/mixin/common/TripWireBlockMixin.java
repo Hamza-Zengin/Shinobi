@@ -64,6 +64,9 @@ public class TripWireBlockMixin {
     private static BlockPos shinobi$scanForTerminalPaperBomb(Level level, BlockPos start, Direction dir) {
         for (int step = 1; step <= shinobi$MAX_WIRE_SCAN_LENGTH; step++) {
             BlockPos cursor = start.relative(dir, step);
+            if (!level.isLoaded(cursor)) {
+                return null;
+            }
             BlockState cursorState = level.getBlockState(cursor);
             if (cursorState.is(NarutoBlocks.PAPER_BOMB.get())) {
                 return cursor;

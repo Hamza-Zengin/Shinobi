@@ -99,6 +99,11 @@ public final class NinjaDataSerializer {
 
     public static void deserializeNBT(NinjaData data, CompoundTag compoundTag) {
         if (data == null || compoundTag == null) return;
+        data.runSyncApply(() -> deserializeNBTInternal(data, compoundTag));
+        data.clearAllDirty();
+    }
+
+    private static void deserializeNBTInternal(NinjaData data, CompoundTag compoundTag) {
         data.setShimonPenaltyActive(compoundTag.getBooleanOr(SHIMON_PENALTY_ACTIVE_TAG, false));
         data.setRawChakra(compoundTag.getFloatOr(CHAKRA_TAG, 0.0f));
         data.setRawStamina(compoundTag.getFloatOr(STAMINA_TAG, 0.0f));

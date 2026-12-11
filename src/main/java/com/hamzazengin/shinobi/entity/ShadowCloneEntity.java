@@ -295,6 +295,12 @@ public class ShadowCloneEntity extends PathfinderMob {
         output.putInt("SageModeStage", this.getSageModeStage());
         output.putString("ActiveHandJutsu", this.getActiveHandJutsu());
         output.putInt("ActiveHandJutsuTicks", this.activeHandJutsuTicks);
+        output.putBoolean("DecoyMode", this.decoyMode);
+        output.putBoolean("FastJutsuCooldown", this.fastJutsuCooldown);
+        if (!this.unlockedCloneJutsus.isEmpty()) {
+            output.store("UnlockedCloneJutsus", net.minecraft.resources.Identifier.CODEC.listOf(),
+                    java.util.List.copyOf(this.unlockedCloneJutsus));
+        }
     }
 
     @Override
@@ -315,6 +321,11 @@ public class ShadowCloneEntity extends PathfinderMob {
         this.entityData.set(DATA_SAGE_MODE_STAGE, clampSageModeStage(input.getIntOr("SageModeStage", 0)));
         this.entityData.set(DATA_ACTIVE_HAND_JUTSU, input.getStringOr("ActiveHandJutsu", ""));
         this.activeHandJutsuTicks = input.getIntOr("ActiveHandJutsuTicks", 0);
+        this.setDecoyMode(input.getBooleanOr("DecoyMode", false));
+        this.fastJutsuCooldown = input.getBooleanOr("FastJutsuCooldown", false);
+        this.unlockedCloneJutsus.clear();
+        input.read("UnlockedCloneJutsus", net.minecraft.resources.Identifier.CODEC.listOf())
+                .ifPresent(this.unlockedCloneJutsus::addAll);
         if (this.hasActiveAbility("water_walk")) {
             this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
         }
@@ -882,11 +893,25 @@ public class ShadowCloneEntity extends PathfinderMob {
     }
 
     public void poof() {
-        if (!this.decoyMode && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.8, this.getZ(),
-                    25, 0.4, 0.5, 0.4, 0.05, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.CLONE_POOF.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            if (com.hamzazengin.shinobi.events.JutsuLightManager.hasActiveLights()) {
+                com.hamzazengin.shinobi.events.JutsuLightManager.removeLight(serverLevel, this.getUUID());
+            }
+            if (!this.decoyMode) {
+                serverLevel.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.8, this.getZ(),
+                        25, 0.4, 0.5, 0.4, 0.05, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                serverLevel.playSound(null, this.blockPosition(), NarutoSounds.CLONE_POOF.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+            }
         }
         this.discard();
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (this.level() instanceof ServerLevel serverLevel
+                && com.hamzazengin.shinobi.events.JutsuLightManager.hasActiveLights()) {
+            com.hamzazengin.shinobi.events.JutsuLightManager.removeLight(serverLevel, this.getUUID());
+        }
+        super.remove(reason);
     }
 }

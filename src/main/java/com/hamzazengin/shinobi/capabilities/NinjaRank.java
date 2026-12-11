@@ -186,7 +186,7 @@ public enum NinjaRank {
             case ACADEMY_STUDENT -> 0;
             case GENIN -> 15;
             case CHUNIN -> 60;
-            case JONIN -> 50;
+            case JONIN -> 80;
             case ANBU -> 100;
             case KAGE -> 0;
         };

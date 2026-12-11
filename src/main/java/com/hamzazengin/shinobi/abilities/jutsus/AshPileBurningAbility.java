@@ -36,7 +36,7 @@ public class AshPileBurningAbility extends Ability implements Ability.Cooldown {
     }
 
     @Override
-    public NinjaRank getRequiredRank() {
+    public NinjaRank getDefaultRequiredRank() {
         return NinjaRank.JONIN;
     }
 

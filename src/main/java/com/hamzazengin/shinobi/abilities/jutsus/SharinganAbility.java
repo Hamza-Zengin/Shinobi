@@ -210,6 +210,10 @@ public class SharinganAbility extends Ability implements Ability.Toggled, Abilit
             return true;
         }
 
+        if ((player != null && player.isCreative()) || ninjaData.isCreativeMode()) {
+            return true;
+        }
+
         float baseCost = getTickChakraCost(ninjaData);
 
         if (ninjaData.getChakra() < baseCost) {
